@@ -71,3 +71,17 @@ i pesi sono scritti come binario grezzo all'indirizzo 0x71000000 (equivalente al
 il pre-processing è fatto dalla CPU, mentre l'esempio ST usa solo l'hardware DCMIPP.
 Un punto a favore: nel modello di giugno il controllo di versione del codice generato era stato rilassato a mano;
 il modello attuale corrisponde esattamente al runtime e il file generato non è stato modificato.
+
+## 6. Anomalia trovata il 25/11/2026: epoche alternate nell'addestramento
+
+Nel log di `Training/mnist_cnn_retrain_2026-10.ipynb` (cella 5) le epoche dispari durano 104–144 s, quelle pari 3–4 s,
+e Keras stampa *"Your input ran out of data; interrupting training"*.
+
+- **Causa più probabile:** il generatore di augmentation fornisce 422 batch per passata (54 000 / 128 = 421,9),
+  `steps_per_epoch` ne chiede 421; resta un batch, l'epoca successiva lo consuma e si interrompe.
+- **Conseguenza:** circa 10 epoche effettive invece di 20; l'accuratezza di validation stava ancora salendo
+  (96,6 % → 97,2 % tra le epoche 15 e 17), quindi il modello è probabilmente sotto-addestrato.
+- **Cosa non cambia:** il confronto float / int8 (497/500) resta valido, perché misura lo stesso modello prima e dopo
+  la quantizzazione.
+- **Correzione:** togliere `steps_per_epoch` (Keras usa la lunghezza del generatore) o arrotondarlo per eccesso;
+  poi rifare quantizzazione, deploy e misure. Da concordare con il relatore.
