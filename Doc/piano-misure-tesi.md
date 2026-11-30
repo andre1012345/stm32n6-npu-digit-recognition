@@ -42,7 +42,7 @@
 
 - [x] Occupazione di memoria (sotto).
 - [x] Complessità del modello: ~2,81 M MAC per inferenza.
-- [x] Accuratezza float (anello A): rieseguito su Colab (`Training/mnist_cnn_retrain_2026-10.ipynb`).
+- [x] Accuratezza float (anello A): rieseguito su Colab (`Training/archive/2026-10/mnist_cnn_retrain_2026-10.ipynb`).
 - [ ] Energia: misura diretta non praticabile (corrente MCU solo dal connettore CN2 dissaldando resistori, manuale UM3300 §7.4.6). Usare valori dichiarati da ST come **stima**, oppure misuratore USB sul consumo totale.
 - [ ] Applicazioni reali, limiti, sviluppi futuri (augmentation sullo spessore del tratto, classe "nessuna cifra", autoencoder come rilevatore di fuori-distribuzione).
 

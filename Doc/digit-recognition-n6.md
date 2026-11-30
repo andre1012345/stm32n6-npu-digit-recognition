@@ -14,7 +14,7 @@ Il sistema è una catena di cinque anelli; ognuno produce l'ingresso del success
 
 ### 2.1 Addestramento (PC, Google Colab)
 
-- Notebook: `Training/mnist_cnn_retrain_2026-10.ipynb` (modello attuale, seed 42; stesso training del notebook di giugno `mnist_cnn_augmented.ipynb`). Catena completa in `Training/README.md`.
+- Notebook: `Training/archive/2026-10/mnist_cnn_retrain_2026-10.ipynb` (modello attuale, seed 42; stesso training del notebook di giugno `Training/archive/2026-06/mnist_cnn_augmented.ipynb`). Catena completa in `Training/README.md`.
 - Dataset: **MNIST** (60 000 immagini di training, cifre bianche su sfondo nero, 28×28).
 - Preparazione: normalizzazione in [0,1], ridimensionamento bilineare a **32×32**, replica su **3 canali** (formato richiesto dalla pipeline camera).
 - Data augmentation: rotazione ±15°, traslazione ±10 %, zoom ±15 %, shear 10° (nessuna variazione dello spessore del tratto).

@@ -405,7 +405,7 @@ Progression on set A: 40% → 75% → 82% → 89% → **100%**.
 ## 2026-10-22 pomeriggio — Modello riaddestrato (model_2026-10): benchmark MNIST
 
 **Perché.** I file di training del modello di giugno non erano più disponibili. Il modello è stato
-riaddestrato con la stessa architettura e lo stesso training (`Training/mnist_cnn_retrain_2026-10.ipynb`,
+riaddestrato con la stessa architettura e lo stesso training (`Training/archive/2026-10/mnist_cnn_retrain_2026-10.ipynb`,
 seed 42), quantizzato int8 per-canale sulla ST Edge AI Developer Cloud e compilato in locale con
 ST Edge AI Core 4.0 (`Training/stedgeai/generate_model.bat`, stesse opzioni del modello di giugno).
 Il modello di giugno è archiviato in `Model/archive_2026-06/`.

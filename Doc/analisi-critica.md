@@ -74,7 +74,7 @@ il modello attuale corrisponde esattamente al runtime e il file generato non è 
 
 ## 6. Anomalia trovata il 25/11/2026: epoche alternate nell'addestramento
 
-Nel log di `Training/mnist_cnn_retrain_2026-10.ipynb` (cella 5) le epoche dispari durano 104–144 s, quelle pari 3–4 s,
+Nel log di `Training/archive/2026-10/mnist_cnn_retrain_2026-10.ipynb` (cella 5) le epoche dispari durano 104–144 s, quelle pari 3–4 s,
 e Keras stampa *"Your input ran out of data; interrupting training"*.
 
 - **Causa più probabile:** il generatore di augmentation fornisce 422 batch per passata (54 000 / 128 = 421,9),

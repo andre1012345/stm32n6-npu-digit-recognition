@@ -10,7 +10,7 @@ setlocal
 cd /d "%~dp0"
 
 set "STAI=C:\Dev\Tools\ST\STEdgeAI\4.0"
-set "MODEL=..\model_2026-10\mnist_cnn_32x32_PerChannel_quant_mnist_calib_npz_2.onnx"
+set "MODEL=..\archive\2026-10\model_2026-10\mnist_cnn_32x32_PerChannel_quant_mnist_calib_npz_2.onnx"
 
 set "EXE="
 for /f "delims=" %%F in ('dir /s /b "%STAI%\stedgeai.exe" 2^>nul') do if not defined EXE set "EXE=%%F"
