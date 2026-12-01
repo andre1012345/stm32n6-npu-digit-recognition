@@ -628,7 +628,7 @@ static const stai_network_info __stai_network_network_info = {
     .n_weights = STAI_NETWORK_WEIGHTS_NUM,
     .n_states = STAI_NETWORK_STATES_NUM,
 
-    .c_model_datetime = "2026-10-22 13:05:35",
+    .c_model_datetime = "2026-11-30 22:05:11",
 
     .n_nodes = 21,
 

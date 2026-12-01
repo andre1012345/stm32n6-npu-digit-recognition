@@ -36,7 +36,7 @@
 #include "stlogo.h"
 #include "arm_math.h"
 
-#define TEST_MODE 0  /* 0 = live camera, 2 = MNIST benchmark on 500 test images (no camera) */
+#define TEST_MODE 2  /* 0 = live camera, 2 = MNIST benchmark on 500 test images (no camera) */
 /* BENCH_PERIOD_FRAMES: every N frames print per-stage timing statistics
    (microseconds, DWT cycle counter) on UART. 0 = disabled. */
 #define BENCH_PERIOD_FRAMES 100
@@ -478,7 +478,7 @@ int main(void)
    *    │
    *    │  [CPU] Dequantise → nn_out_float[10] in [0,1]
    *    │  [CPU] Postprocess: bubblesort → nn_ranking[] (highest prob first)
-   *    │         threshold: reject if top-1 < 0.70
+   *    │         threshold: reject if top-1 < 0.75
    *    │
    *    ▼
    *  LTDC layer 2  — classification results overlaid on camera preview
@@ -837,7 +837,7 @@ void Network_Postprocess(void)
   for (int i = 0; i < NB_CLASSES; i++)
     nn_ranking[i] = ranking[i];
 
-  if (nn_top1_output_class_proba < 0.7f)
+  if (nn_top1_output_class_proba < 0.75f)  /* threshold chosen on validation, see train_mnist_cnn_2026-12.ipynb */
   {
     nn_top1_output_class_name = "Failed to classify the actual digit";
   }
