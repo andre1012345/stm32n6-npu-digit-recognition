@@ -1,0 +1,604 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.02 15:47:49 =~=~=~=~=~=~=~=~=~=~=~=
+
+[HW] UART OK
+[HW] NPU RAM OK
+[HW] Fuse OK
+[HW] NPU Cache OK
+[HW] XSPI RAM OK
+[HW] XSPI NOR OK
+[BENCH] CPU clock: 800000000 Hz
+[BENCH] MNIST test set: 500 images x 3 pipelines (direct, preproc mode 0, preproc mode 1)
+[PRED] idx=0 label=7 pred=7 q=127
+[PRED] idx=1 label=2 pred=2 q=127
+[PRED] idx=2 label=1 pred=1 q=127
+[PRED] idx=3 label=0 pred=0 q=127
+[PRED] idx=4 label=4 pred=4 q=127
+[PRED] idx=5 label=1 pred=1 q=127
+[PRED] idx=6 label=4 pred=4 q=127
+[PRED] idx=7 label=9 pred=9 q=127
+[PRED] idx=8 label=5 pred=5 q=122
+[PRED] idx=9 label=9 pred=9 q=127
+[PRED] idx=10 label=0 pred=0 q=127
+[PRED] idx=11 label=6 pred=6 q=127
+[PRED] idx=12 label=9 pred=9 q=127
+[PRED] idx=13 label=0 pred=0 q=127
+[PRED] idx=14 label=1 pred=1 q=127
+[PRED] idx=15 label=5 pred=5 q=127
+[PRED] idx=16 label=9 pred=9 q=127
+[PRED] idx=17 label=7 pred=7 q=127
+[PRED] idx=18 label=3 pred=8 q=-30
+[MISS] direct idx=18 label=3 pred=8 conf=38%
+[MISS] preproc0 idx=18 label=3 pred=5 conf=53%
+[MISS] preproc1 idx=18 label=3 pred=5 conf=62%
+[PRED] idx=19 label=4 pred=4 q=127
+[PRED] idx=20 label=9 pred=9 q=125
+[PRED] idx=21 label=6 pred=6 q=127
+[PRED] idx=22 label=6 pred=6 q=127
+[PRED] idx=23 label=5 pred=5 q=127
+[PRED] idx=24 label=4 pred=4 q=127
+[PRED] idx=25 label=0 pred=0 q=127
+[PRED] idx=26 label=7 pred=7 q=127
+[PRED] idx=27 label=4 pred=4 q=127
+[PRED] idx=28 label=0 pred=0 q=127
+[PRED] idx=29 label=1 pred=1 q=127
+[PRED] idx=30 label=3 pred=3 q=125
+[PRED] idx=31 label=1 pred=1 q=127
+[PRED] idx=32 label=3 pred=3 q=127
+[PRED] idx=33 label=4 pred=4 q=125
+[PRED] idx=34 label=7 pred=7 q=127
+[PRED] idx=35 label=2 pred=2 q=127
+[PRED] idx=36 label=7 pred=7 q=127
+[PRED] idx=37 label=1 pred=1 q=127
+[PRED] idx=38 label=2 pred=2 q=127
+[PRED] idx=39 label=1 pred=1 q=127
+[PRED] idx=40 label=1 pred=1 q=127
+[PRED] idx=41 label=7 pred=7 q=124
+[PRED] idx=42 label=4 pred=4 q=127
+[PRED] idx=43 label=2 pred=2 q=125
+[MISS] preproc0 idx=43 label=2 pred=1 conf=50%
+[PRED] idx=44 label=3 pred=3 q=127
+[PRED] idx=45 label=5 pred=5 q=127
+[PRED] idx=46 label=1 pred=1 q=127
+[PRED] idx=47 label=2 pred=2 q=127
+[PRED] idx=48 label=4 pred=4 q=127
+[PRED] idx=49 label=4 pred=4 q=127
+[PRED] idx=50 label=6 pred=6 q=127
+[PRED] idx=51 label=3 pred=3 q=127
+[PRED] idx=52 label=5 pred=5 q=127
+[PRED] idx=53 label=5 pred=5 q=127
+[PRED] idx=54 label=6 pred=6 q=127
+[PRED] idx=55 label=0 pred=0 q=127
+[PRED] idx=56 label=4 pred=4 q=127
+[PRED] idx=57 label=1 pred=1 q=127
+[PRED] idx=58 label=9 pred=9 q=127
+[PRED] idx=59 label=5 pred=5 q=127
+[PRED] idx=60 label=7 pred=7 q=127
+[PRED] idx=61 label=8 pred=8 q=47
+[PRED] idx=62 label=9 pred=9 q=57
+[MISS] preproc0 idx=62 label=9 pred=5 conf=54%
+[MISS] preproc1 idx=62 label=9 pred=5 conf=52%
+[PRED] idx=63 label=3 pred=3 q=127
+[PRED] idx=64 label=7 pred=7 q=127
+[PRED] idx=65 label=4 pred=4 q=127
+[PRED] idx=66 label=6 pred=6 q=126
+[PRED] idx=67 label=4 pred=4 q=127
+[PRED] idx=68 label=3 pred=3 q=127
+[PRED] idx=69 label=0 pred=0 q=127
+[PRED] idx=70 label=7 pred=7 q=127
+[PRED] idx=71 label=0 pred=0 q=127
+[PRED] idx=72 label=2 pred=2 q=127
+[PRED] idx=73 label=9 pred=9 q=121
+[PRED] idx=74 label=1 pred=1 q=127
+[PRED] idx=75 label=7 pred=7 q=127
+[PRED] idx=76 label=3 pred=3 q=127
+[PRED] idx=77 label=2 pred=2 q=127
+[PRED] idx=78 label=9 pred=9 q=92
+[PRED] idx=79 label=7 pred=7 q=127
+[PRED] idx=80 label=7 pred=7 q=127
+[PRED] idx=81 label=6 pred=6 q=127
+[PRED] idx=82 label=2 pred=2 q=127
+[PRED] idx=83 label=7 pred=7 q=127
+[PRED] idx=84 label=8 pred=8 q=127
+[PRED] idx=85 label=4 pred=4 q=127
+[PRED] idx=86 label=7 pred=7 q=127
+[PRED] idx=87 label=3 pred=3 q=126
+[PRED] idx=88 label=6 pred=6 q=127
+[PRED] idx=89 label=1 pred=1 q=127
+[PRED] idx=90 label=3 pred=3 q=126
+[PRED] idx=91 label=6 pred=6 q=127
+[PRED] idx=92 label=9 pred=9 q=111
+[PRED] idx=93 label=3 pred=3 q=127
+[PRED] idx=94 label=1 pred=1 q=127
+[PRED] idx=95 label=4 pred=4 q=101
+[PRED] idx=96 label=1 pred=1 q=127
+[PRED] idx=97 label=7 pred=7 q=127
+[PRED] idx=98 label=6 pred=6 q=127
+[PRED] idx=99 label=9 pred=9 q=127
+[BENCH] 100/500  acc: direct=99.0%  preproc0=97.0%  preproc1=98.0%
+[PRED] idx=100 label=6 pred=6 q=127
+[PRED] idx=101 label=0 pred=0 q=127
+[PRED] idx=102 label=5 pred=5 q=127
+[PRED] idx=103 label=4 pred=4 q=127
+[PRED] idx=104 label=9 pred=9 q=124
+[PRED] idx=105 label=9 pred=9 q=127
+[PRED] idx=106 label=2 pred=2 q=127
+[PRED] idx=107 label=1 pred=1 q=127
+[PRED] idx=108 label=9 pred=9 q=127
+[PRED] idx=109 label=4 pred=4 q=127
+[PRED] idx=110 label=8 pred=8 q=127
+[PRED] idx=111 label=7 pred=7 q=125
+[PRED] idx=112 label=3 pred=3 q=127
+[PRED] idx=113 label=9 pred=9 q=127
+[PRED] idx=114 label=7 pred=7 q=127
+[PRED] idx=115 label=4 pred=4 q=96
+[PRED] idx=116 label=4 pred=4 q=127
+[PRED] idx=117 label=4 pred=4 q=127
+[PRED] idx=118 label=9 pred=9 q=126
+[PRED] idx=119 label=2 pred=2 q=0
+[MISS] preproc1 idx=119 label=2 pred=7 conf=77%
+[PRED] idx=120 label=5 pred=5 q=127
+[PRED] idx=121 label=4 pred=4 q=101
+[PRED] idx=122 label=7 pred=7 q=127
+[PRED] idx=123 label=6 pred=6 q=127
+[PRED] idx=124 label=7 pred=7 q=127
+[PRED] idx=125 label=9 pred=9 q=126
+[PRED] idx=126 label=0 pred=0 q=127
+[PRED] idx=127 label=5 pred=5 q=127
+[PRED] idx=128 label=8 pred=8 q=127
+[PRED] idx=129 label=5 pred=5 q=127
+[PRED] idx=130 label=6 pred=6 q=127
+[PRED] idx=131 label=6 pred=6 q=127
+[PRED] idx=132 label=5 pred=5 q=127
+[PRED] idx=133 label=7 pred=7 q=127
+[PRED] idx=134 label=8 pred=8 q=127
+[PRED] idx=135 label=1 pred=1 q=127
+[PRED] idx=136 label=0 pred=0 q=127
+[PRED] idx=137 label=1 pred=1 q=127
+[PRED] idx=138 label=6 pred=6 q=127
+[PRED] idx=139 label=4 pred=4 q=118
+[PRED] idx=140 label=6 pred=6 q=127
+[PRED] idx=141 label=7 pred=7 q=127
+[PRED] idx=142 label=3 pred=3 q=126
+[PRED] idx=143 label=1 pred=1 q=127
+[PRED] idx=144 label=7 pred=7 q=127
+[PRED] idx=145 label=1 pred=1 q=127
+[PRED] idx=146 label=8 pred=8 q=127
+[PRED] idx=147 label=2 pred=2 q=127
+[PRED] idx=148 label=0 pred=0 q=127
+[PRED] idx=149 label=2 pred=2 q=126
+[PRED] idx=150 label=9 pred=9 q=127
+[PRED] idx=151 label=9 pred=5 q=85
+[MISS] direct idx=151 label=9 pred=5 conf=84%
+[MISS] preproc0 idx=151 label=9 pred=5 conf=98%
+[MISS] preproc1 idx=151 label=9 pred=5 conf=95%
+[PRED] idx=152 label=5 pred=5 q=127
+[PRED] idx=153 label=5 pred=5 q=127
+[PRED] idx=154 label=1 pred=1 q=127
+[PRED] idx=155 label=5 pred=5 q=127
+[PRED] idx=156 label=6 pred=6 q=127
+[PRED] idx=157 label=0 pred=0 q=127
+[PRED] idx=158 label=3 pred=3 q=47
+[MISS] preproc0 idx=158 label=3 pred=1 conf=49%
+[PRED] idx=159 label=4 pred=4 q=125
+[PRED] idx=160 label=4 pred=4 q=57
+[PRED] idx=161 label=6 pred=6 q=127
+[PRED] idx=162 label=5 pred=5 q=127
+[PRED] idx=163 label=4 pred=4 q=127
+[PRED] idx=164 label=6 pred=6 q=127
+[PRED] idx=165 label=5 pred=5 q=127
+[PRED] idx=166 label=4 pred=4 q=127
+[PRED] idx=167 label=5 pred=5 q=126
+[PRED] idx=168 label=1 pred=1 q=127
+[PRED] idx=169 label=4 pred=4 q=127
+[PRED] idx=170 label=4 pred=4 q=127
+[PRED] idx=171 label=7 pred=7 q=127
+[PRED] idx=172 label=2 pred=2 q=127
+[PRED] idx=173 label=3 pred=3 q=124
+[PRED] idx=174 label=2 pred=2 q=127
+[PRED] idx=175 label=7 pred=7 q=101
+[PRED] idx=176 label=1 pred=1 q=127
+[PRED] idx=177 label=8 pred=8 q=125
+[PRED] idx=178 label=1 pred=1 q=127
+[PRED] idx=179 label=8 pred=8 q=127
+[PRED] idx=180 label=1 pred=1 q=127
+[PRED] idx=181 label=8 pred=8 q=127
+[PRED] idx=182 label=5 pred=5 q=127
+[PRED] idx=183 label=0 pred=0 q=127
+[PRED] idx=184 label=8 pred=3 q=52
+[MISS] direct idx=184 label=8 pred=3 conf=71%
+[MISS] preproc0 idx=184 label=8 pred=3 conf=89%
+[MISS] preproc1 idx=184 label=8 pred=3 conf=90%
+[PRED] idx=185 label=9 pred=9 q=125
+[PRED] idx=186 label=2 pred=2 q=127
+[PRED] idx=187 label=5 pred=5 q=127
+[PRED] idx=188 label=0 pred=0 q=127
+[PRED] idx=189 label=1 pred=1 q=127
+[PRED] idx=190 label=1 pred=1 q=127
+[PRED] idx=191 label=1 pred=1 q=127
+[PRED] idx=192 label=0 pred=0 q=127
+[PRED] idx=193 label=9 pred=9 q=125
+[MISS] preproc0 idx=193 label=9 pred=8 conf=57%
+[PRED] idx=194 label=0 pred=0 q=127
+[PRED] idx=195 label=3 pred=3 q=51
+[PRED] idx=196 label=1 pred=1 q=127
+[PRED] idx=197 label=6 pred=6 q=127
+[PRED] idx=198 label=4 pred=4 q=127
+[PRED] idx=199 label=2 pred=2 q=127
+[BENCH] 200/500  acc: direct=98.5%  preproc0=96.5%  preproc1=97.5%
+[PRED] idx=200 label=3 pred=3 q=127
+[PRED] idx=201 label=6 pred=6 q=127
+[PRED] idx=202 label=1 pred=1 q=127
+[PRED] idx=203 label=1 pred=1 q=127
+[PRED] idx=204 label=1 pred=1 q=127
+[PRED] idx=205 label=3 pred=3 q=126
+[PRED] idx=206 label=9 pred=9 q=120
+[PRED] idx=207 label=5 pred=5 q=127
+[PRED] idx=208 label=2 pred=2 q=127
+[PRED] idx=209 label=9 pred=9 q=127
+[PRED] idx=210 label=4 pred=4 q=126
+[PRED] idx=211 label=5 pred=5 q=127
+[PRED] idx=212 label=9 pred=9 q=127
+[PRED] idx=213 label=3 pred=3 q=123
+[PRED] idx=214 label=9 pred=9 q=125
+[PRED] idx=215 label=0 pred=0 q=127
+[PRED] idx=216 label=3 pred=3 q=127
+[PRED] idx=217 label=6 pred=6 q=117
+[PRED] idx=218 label=5 pred=5 q=127
+[PRED] idx=219 label=5 pred=5 q=127
+[PRED] idx=220 label=7 pred=7 q=127
+[PRED] idx=221 label=2 pred=2 q=127
+[PRED] idx=222 label=2 pred=2 q=127
+[PRED] idx=223 label=7 pred=7 q=127
+[PRED] idx=224 label=1 pred=1 q=127
+[PRED] idx=225 label=2 pred=2 q=127
+[PRED] idx=226 label=8 pred=8 q=127
+[PRED] idx=227 label=4 pred=4 q=124
+[PRED] idx=228 label=1 pred=1 q=127
+[PRED] idx=229 label=7 pred=7 q=127
+[PRED] idx=230 label=3 pred=3 q=127
+[PRED] idx=231 label=3 pred=3 q=127
+[PRED] idx=232 label=8 pred=8 q=84
+[PRED] idx=233 label=8 pred=8 q=127
+[PRED] idx=234 label=7 pred=7 q=127
+[PRED] idx=235 label=9 pred=9 q=127
+[PRED] idx=236 label=2 pred=2 q=127
+[PRED] idx=237 label=2 pred=2 q=127
+[PRED] idx=238 label=4 pred=4 q=127
+[PRED] idx=239 label=1 pred=1 q=127
+[PRED] idx=240 label=5 pred=5 q=127
+[PRED] idx=241 label=9 pred=9 q=80
+[MISS] preproc0 idx=241 label=9 pred=5 conf=71%
+[MISS] preproc1 idx=241 label=9 pred=5 conf=54%
+[PRED] idx=242 label=8 pred=8 q=124
+[PRED] idx=243 label=7 pred=7 q=127
+[PRED] idx=244 label=2 pred=2 q=125
+[MISS] preproc0 idx=244 label=2 pred=1 conf=66%
+[PRED] idx=245 label=3 pred=3 q=127
+[PRED] idx=246 label=0 pred=0 q=127
+[PRED] idx=247 label=4 pred=4 q=21
+[MISS] preproc1 idx=247 label=4 pred=2 conf=64%
+[PRED] idx=248 label=4 pred=4 q=127
+[PRED] idx=249 label=2 pred=2 q=127
+[PRED] idx=250 label=4 pred=4 q=126
+[PRED] idx=251 label=1 pred=1 q=127
+[PRED] idx=252 label=9 pred=9 q=127
+[PRED] idx=253 label=5 pred=5 q=127
+[PRED] idx=254 label=7 pred=7 q=127
+[PRED] idx=255 label=7 pred=7 q=126
+[PRED] idx=256 label=2 pred=2 q=127
+[PRED] idx=257 label=8 pred=8 q=127
+[PRED] idx=258 label=2 pred=2 q=127
+[PRED] idx=259 label=6 pred=0 q=12
+[MISS] direct idx=259 label=6 pred=0 conf=55%
+[MISS] preproc1 idx=259 label=6 pred=0 conf=60%
+[PRED] idx=260 label=8 pred=8 q=127
+[PRED] idx=261 label=5 pred=5 q=127
+[PRED] idx=262 label=7 pred=7 q=127
+[PRED] idx=263 label=7 pred=7 q=127
+[PRED] idx=264 label=9 pred=9 q=102
+[PRED] idx=265 label=1 pred=1 q=127
+[PRED] idx=266 label=8 pred=8 q=114
+[PRED] idx=267 label=1 pred=1 q=127
+[PRED] idx=268 label=8 pred=8 q=126
+[PRED] idx=269 label=0 pred=0 q=127
+[PRED] idx=270 label=3 pred=3 q=125
+[PRED] idx=271 label=0 pred=0 q=127
+[PRED] idx=272 label=1 pred=1 q=127
+[PRED] idx=273 label=9 pred=9 q=127
+[PRED] idx=274 label=9 pred=9 q=126
+[PRED] idx=275 label=4 pred=4 q=127
+[PRED] idx=276 label=1 pred=1 q=127
+[PRED] idx=277 label=8 pred=8 q=127
+[PRED] idx=278 label=2 pred=2 q=127
+[PRED] idx=279 label=1 pred=1 q=127
+[PRED] idx=280 label=2 pred=2 q=127
+[PRED] idx=281 label=9 pred=9 q=127
+[PRED] idx=282 label=7 pred=7 q=54
+[MISS] preproc0 idx=282 label=7 pred=3 conf=62%
+[PRED] idx=283 label=5 pred=5 q=127
+[PRED] idx=284 label=9 pred=9 q=126
+[PRED] idx=285 label=2 pred=2 q=127
+[PRED] idx=286 label=6 pred=6 q=127
+[PRED] idx=287 label=4 pred=4 q=127
+[PRED] idx=288 label=1 pred=1 q=127
+[PRED] idx=289 label=5 pred=5 q=127
+[PRED] idx=290 label=8 pred=8 q=121
+[MISS] preproc0 idx=290 label=8 pred=4 conf=54%
+[MISS] preproc1 idx=290 label=8 pred=5 conf=49%
+[PRED] idx=291 label=2 pred=2 q=127
+[PRED] idx=292 label=9 pred=9 q=109
+[PRED] idx=293 label=2 pred=2 q=127
+[PRED] idx=294 label=0 pred=0 q=127
+[PRED] idx=295 label=4 pred=4 q=127
+[PRED] idx=296 label=0 pred=0 q=127
+[PRED] idx=297 label=0 pred=0 q=127
+[PRED] idx=298 label=2 pred=2 q=127
+[PRED] idx=299 label=8 pred=8 q=127
+[BENCH] 300/500  acc: direct=98.7%  preproc0=96.3%  preproc1=97.0%
+[PRED] idx=300 label=4 pred=4 q=127
+[PRED] idx=301 label=7 pred=7 q=127
+[PRED] idx=302 label=1 pred=1 q=127
+[PRED] idx=303 label=2 pred=2 q=127
+[MISS] preproc0 idx=303 label=2 pred=5 conf=47%
+[PRED] idx=304 label=4 pred=4 q=127
+[PRED] idx=305 label=0 pred=0 q=127
+[PRED] idx=306 label=2 pred=2 q=127
+[PRED] idx=307 label=7 pred=7 q=127
+[PRED] idx=308 label=4 pred=4 q=127
+[PRED] idx=309 label=3 pred=3 q=127
+[PRED] idx=310 label=3 pred=3 q=127
+[PRED] idx=311 label=0 pred=0 q=127
+[PRED] idx=312 label=0 pred=0 q=127
+[PRED] idx=313 label=3 pred=3 q=127
+[PRED] idx=314 label=1 pred=1 q=127
+[PRED] idx=315 label=9 pred=9 q=127
+[PRED] idx=316 label=6 pred=6 q=127
+[PRED] idx=317 label=5 pred=5 q=127
+[PRED] idx=318 label=2 pred=2 q=123
+[PRED] idx=319 label=5 pred=5 q=127
+[PRED] idx=320 label=9 pred=9 q=100
+[PRED] idx=321 label=2 pred=7 q=68
+[MISS] direct idx=321 label=2 pred=7 conf=77%
+[MISS] preproc0 idx=321 label=2 pred=7 conf=97%
+[MISS] preproc1 idx=321 label=2 pred=7 conf=96%
+[PRED] idx=322 label=9 pred=9 q=127
+[PRED] idx=323 label=3 pred=3 q=127
+[PRED] idx=324 label=0 pred=0 q=67
+[MISS] preproc0 idx=324 label=0 pred=9 conf=74%
+[PRED] idx=325 label=4 pred=4 q=125
+[PRED] idx=326 label=2 pred=2 q=103
+[PRED] idx=327 label=0 pred=0 q=127
+[PRED] idx=328 label=7 pred=7 q=127
+[PRED] idx=329 label=1 pred=1 q=127
+[PRED] idx=330 label=1 pred=1 q=127
+[PRED] idx=331 label=2 pred=2 q=127
+[PRED] idx=332 label=1 pred=1 q=127
+[PRED] idx=333 label=5 pred=5 q=127
+[PRED] idx=334 label=3 pred=3 q=127
+[PRED] idx=335 label=3 pred=3 q=127
+[PRED] idx=336 label=9 pred=9 q=127
+[PRED] idx=337 label=7 pred=7 q=126
+[PRED] idx=338 label=8 pred=8 q=116
+[PRED] idx=339 label=6 pred=6 q=125
+[PRED] idx=340 label=5 pred=5 q=35
+[MISS] preproc0 idx=340 label=5 pred=1 conf=64%
+[PRED] idx=341 label=6 pred=6 q=110
+[MISS] preproc0 idx=341 label=6 pred=5 conf=32%
+[PRED] idx=342 label=1 pred=1 q=127
+[PRED] idx=343 label=3 pred=3 q=125
+[PRED] idx=344 label=8 pred=8 q=127
+[PRED] idx=345 label=1 pred=1 q=127
+[PRED] idx=346 label=0 pred=0 q=127
+[PRED] idx=347 label=5 pred=5 q=127
+[PRED] idx=348 label=1 pred=1 q=127
+[PRED] idx=349 label=3 pred=3 q=126
+[PRED] idx=350 label=1 pred=1 q=127
+[PRED] idx=351 label=5 pred=5 q=127
+[PRED] idx=352 label=5 pred=5 q=127
+[PRED] idx=353 label=6 pred=6 q=127
+[PRED] idx=354 label=1 pred=1 q=127
+[PRED] idx=355 label=8 pred=8 q=127
+[PRED] idx=356 label=5 pred=5 q=127
+[PRED] idx=357 label=1 pred=1 q=127
+[PRED] idx=358 label=7 pred=7 q=121
+[PRED] idx=359 label=9 pred=9 q=75
+[MISS] preproc0 idx=359 label=9 pred=4 conf=90%
+[PRED] idx=360 label=4 pred=4 q=127
+[PRED] idx=361 label=6 pred=6 q=127
+[PRED] idx=362 label=2 pred=2 q=127
+[PRED] idx=363 label=2 pred=2 q=127
+[PRED] idx=364 label=5 pred=5 q=127
+[PRED] idx=365 label=0 pred=0 q=127
+[PRED] idx=366 label=6 pred=6 q=126
+[PRED] idx=367 label=5 pred=5 q=127
+[PRED] idx=368 label=6 pred=6 q=127
+[PRED] idx=369 label=3 pred=3 q=116
+[PRED] idx=370 label=7 pred=7 q=127
+[PRED] idx=371 label=2 pred=2 q=127
+[PRED] idx=372 label=0 pred=0 q=127
+[PRED] idx=373 label=8 pred=8 q=127
+[PRED] idx=374 label=8 pred=8 q=127
+[PRED] idx=375 label=5 pred=5 q=127
+[PRED] idx=376 label=4 pred=4 q=127
+[PRED] idx=377 label=1 pred=1 q=127
+[PRED] idx=378 label=1 pred=1 q=127
+[PRED] idx=379 label=4 pred=4 q=127
+[PRED] idx=380 label=0 pred=0 q=104
+[MISS] preproc0 idx=380 label=0 pred=6 conf=67%
+[PRED] idx=381 label=3 pred=3 q=53
+[MISS] preproc1 idx=381 label=3 pred=7 conf=67%
+[PRED] idx=382 label=3 pred=3 q=127
+[PRED] idx=383 label=7 pred=7 q=127
+[PRED] idx=384 label=6 pred=6 q=127
+[PRED] idx=385 label=1 pred=1 q=127
+[PRED] idx=386 label=6 pred=6 q=127
+[PRED] idx=387 label=2 pred=2 q=126
+[PRED] idx=388 label=1 pred=1 q=127
+[PRED] idx=389 label=9 pred=9 q=122
+[PRED] idx=390 label=2 pred=2 q=127
+[PRED] idx=391 label=8 pred=8 q=126
+[PRED] idx=392 label=6 pred=6 q=127
+[PRED] idx=393 label=1 pred=1 q=127
+[PRED] idx=394 label=9 pred=9 q=119
+[PRED] idx=395 label=5 pred=5 q=127
+[PRED] idx=396 label=2 pred=2 q=127
+[PRED] idx=397 label=5 pred=5 q=127
+[PRED] idx=398 label=4 pred=4 q=127
+[PRED] idx=399 label=4 pred=4 q=113
+[BENCH] 400/500  acc: direct=98.8%  preproc0=95.5%  preproc1=97.2%
+[PRED] idx=400 label=2 pred=2 q=127
+[PRED] idx=401 label=8 pred=8 q=127
+[PRED] idx=402 label=3 pred=3 q=76
+[MISS] preproc0 idx=402 label=3 pred=5 conf=69%
+[PRED] idx=403 label=8 pred=8 q=127
+[PRED] idx=404 label=2 pred=2 q=127
+[PRED] idx=405 label=4 pred=4 q=127
+[PRED] idx=406 label=5 pred=5 q=127
+[PRED] idx=407 label=0 pred=0 q=127
+[PRED] idx=408 label=3 pred=3 q=124
+[PRED] idx=409 label=1 pred=1 q=127
+[PRED] idx=410 label=7 pred=7 q=127
+[PRED] idx=411 label=7 pred=7 q=127
+[PRED] idx=412 label=5 pred=5 q=127
+[PRED] idx=413 label=7 pred=7 q=127
+[PRED] idx=414 label=9 pred=9 q=127
+[PRED] idx=415 label=7 pred=7 q=127
+[PRED] idx=416 label=1 pred=1 q=127
+[PRED] idx=417 label=9 pred=9 q=84
+[PRED] idx=418 label=2 pred=2 q=127
+[PRED] idx=419 label=1 pred=1 q=127
+[PRED] idx=420 label=4 pred=4 q=126
+[PRED] idx=421 label=2 pred=2 q=127
+[PRED] idx=422 label=9 pred=9 q=127
+[PRED] idx=423 label=2 pred=2 q=127
+[PRED] idx=424 label=0 pred=0 q=127
+[PRED] idx=425 label=4 pred=4 q=127
+[PRED] idx=426 label=9 pred=9 q=127
+[PRED] idx=427 label=1 pred=1 q=127
+[PRED] idx=428 label=4 pred=4 q=127
+[PRED] idx=429 label=8 pred=8 q=127
+[PRED] idx=430 label=1 pred=1 q=127
+[PRED] idx=431 label=8 pred=8 q=126
+[MISS] preproc0 idx=431 label=8 pred=5 conf=58%
+[PRED] idx=432 label=4 pred=4 q=126
+[PRED] idx=433 label=5 pred=5 q=127
+[PRED] idx=434 label=9 pred=9 q=127
+[MISS] preproc0 idx=434 label=9 pred=3 conf=70%
+[PRED] idx=435 label=8 pred=8 q=76
+[PRED] idx=436 label=8 pred=8 q=127
+[PRED] idx=437 label=3 pred=3 q=127
+[PRED] idx=438 label=7 pred=7 q=127
+[PRED] idx=439 label=6 pred=6 q=127
+[PRED] idx=440 label=0 pred=0 q=127
+[PRED] idx=441 label=0 pred=0 q=127
+[PRED] idx=442 label=3 pred=3 q=127
+[PRED] idx=443 label=0 pred=0 q=127
+[MISS] preproc0 idx=443 label=0 pred=5 conf=50%
+[PRED] idx=444 label=2 pred=2 q=126
+[PRED] idx=445 label=6 pred=0 q=18
+[MISS] direct idx=445 label=6 pred=0 conf=57%
+[MISS] preproc0 idx=445 label=6 pred=5 conf=53%
+[PRED] idx=446 label=6 pred=6 q=127
+[PRED] idx=447 label=4 pred=4 q=108
+[PRED] idx=448 label=9 pred=9 q=109
+[PRED] idx=449 label=3 pred=5 q=85
+[MISS] direct idx=449 label=3 pred=5 conf=84%
+[MISS] preproc0 idx=449 label=3 pred=5 conf=98%
+[MISS] preproc1 idx=449 label=3 pred=5 conf=98%
+[PRED] idx=450 label=3 pred=3 q=126
+[PRED] idx=451 label=3 pred=3 q=127
+[PRED] idx=452 label=2 pred=2 q=127
+[PRED] idx=453 label=3 pred=3 q=118
+[PRED] idx=454 label=9 pred=9 q=127
+[PRED] idx=455 label=1 pred=1 q=127
+[PRED] idx=456 label=2 pred=2 q=123
+[PRED] idx=457 label=6 pred=6 q=119
+[PRED] idx=458 label=8 pred=8 q=127
+[PRED] idx=459 label=0 pred=0 q=127
+[PRED] idx=460 label=5 pred=5 q=127
+[PRED] idx=461 label=6 pred=6 q=127
+[PRED] idx=462 label=6 pred=6 q=127
+[PRED] idx=463 label=6 pred=6 q=127
+[PRED] idx=464 label=3 pred=3 q=83
+[PRED] idx=465 label=8 pred=8 q=121
+[PRED] idx=466 label=8 pred=8 q=127
+[PRED] idx=467 label=2 pred=2 q=127
+[PRED] idx=468 label=7 pred=7 q=127
+[PRED] idx=469 label=5 pred=5 q=127
+[PRED] idx=470 label=8 pred=8 q=127
+[PRED] idx=471 label=9 pred=9 q=127
+[MISS] preproc0 idx=471 label=9 pred=7 conf=47%
+[PRED] idx=472 label=6 pred=6 q=127
+[PRED] idx=473 label=1 pred=1 q=127
+[PRED] idx=474 label=8 pred=8 q=127
+[PRED] idx=475 label=4 pred=4 q=125
+[PRED] idx=476 label=1 pred=1 q=127
+[PRED] idx=477 label=2 pred=2 q=127
+[PRED] idx=478 label=5 pred=5 q=122
+[PRED] idx=479 label=9 pred=9 q=124
+[PRED] idx=480 label=1 pred=1 q=127
+[PRED] idx=481 label=9 pred=9 q=127
+[PRED] idx=482 label=7 pred=7 q=127
+[PRED] idx=483 label=5 pred=5 q=127
+[PRED] idx=484 label=4 pred=4 q=127
+[PRED] idx=485 label=0 pred=0 q=127
+[PRED] idx=486 label=8 pred=8 q=120
+[PRED] idx=487 label=9 pred=9 q=127
+[PRED] idx=488 label=9 pred=9 q=126
+[PRED] idx=489 label=1 pred=1 q=127
+[PRED] idx=490 label=0 pred=0 q=18
+[MISS] preproc0 idx=490 label=0 pred=4 conf=56%
+[PRED] idx=491 label=5 pred=5 q=127
+[PRED] idx=492 label=2 pred=2 q=127
+[PRED] idx=493 label=3 pred=3 q=127
+[PRED] idx=494 label=7 pred=7 q=127
+[PRED] idx=495 label=8 pred=8 q=24
+[MISS] preproc1 idx=495 label=8 pred=0 conf=40%
+[PRED] idx=496 label=9 pred=9 q=127
+[PRED] idx=497 label=4 pred=8 q=-1
+[MISS] direct idx=497 label=4 pred=8 conf=50%
+[MISS] preproc1 idx=497 label=4 pred=8 conf=56%
+[PRED] idx=498 label=0 pred=0 q=127
+[PRED] idx=499 label=6 pred=6 q=127
+[BENCH] 500/500  acc: direct=98.4%  preproc0=94.8%  preproc1=97.2%
+[BENCH] ===== RESULTS (500 images, 2179 ms) =====
+[BENCH] direct    accuracy = 492/500 = 98.40%   (top-1 conf < 75%: 17)
+[BENCH] preproc0  accuracy = 474/500 = 94.80%   (top-1 conf < 75%: 38)
+[BENCH] preproc1  accuracy = 486/500 = 97.20%   (top-1 conf < 75%: 20)
+[CM] direct (rows = true label, cols = predicted)
+[CM] 0:  42   0   0   0   0   0   0   0   0   0
+[CM] 1:   0  67   0   0   0   0   0   0   0   0
+[CM] 2:   0   0  54   0   0   0   0   1   0   0
+[CM] 3:   0   0   0  43   0   1   0   0   1   0
+[CM] 4:   0   0   0   0  54   0   0   0   1   0
+[CM] 5:   0   0   0   0   0  50   0   0   0   0
+[CM] 6:   2   0   0   0   0   0  41   0   0   0
+[CM] 7:   0   0   0   0   0   0   0  49   0   0
+[CM] 8:   0   0   0   1   0   0   0   0  39   0
+[CM] 9:   0   0   0   0   0   1   0   0   0  53
+[CM] preproc0 (rows = true label, cols = predicted)
+[CM] 0:  38   0   0   0   1   1   1   0   0   1
+[CM] 1:   0  67   0   0   0   0   0   0   0   0
+[CM] 2:   0   2  51   0   0   1   0   1   0   0
+[CM] 3:   0   1   0  41   0   3   0   0   0   0
+[CM] 4:   0   0   0   0  55   0   0   0   0   0
+[CM] 5:   0   1   0   0   0  49   0   0   0   0
+[CM] 6:   0   0   0   0   0   2  41   0   0   0
+[CM] 7:   0   0   0   1   0   0   0  48   0   0
+[CM] 8:   0   0   0   1   1   1   0   0  37   0
+[CM] 9:   0   0   0   1   1   3   0   1   1  47
+[CM] preproc1 (rows = true label, cols = predicted)
+[CM] 0:  42   0   0   0   0   0   0   0   0   0
+[CM] 1:   0  67   0   0   0   0   0   0   0   0
+[CM] 2:   0   0  53   0   0   0   0   2   0   0
+[CM] 3:   0   0   0  42   0   2   0   1   0   0
+[CM] 4:   0   0   1   0  53   0   0   0   1   0
+[CM] 5:   0   0   0   0   0  50   0   0   0   0
+[CM] 6:   1   0   0   0   0   0  42   0   0   0
+[CM] 7:   0   0   0   0   0   0   0  49   0   0
+[CM] 8:   1   0   0   1   0   1   0   0  37   0
+[CM] 9:   0   0   0   0   0   3   0   0   0  51
+[BENCH] npu        avg=   118.4 us  min=   118.0 us  max=   127.2 us  (n=1500)
+[BENCH] preproc0   avg=   113.4 us  min=   106.4 us  max=   124.1 us  (n=500)
+[BENCH] preproc1   avg=   169.4 us  min=   163.0 us  max=   174.7 us  (n=500)
+[BENCH] done

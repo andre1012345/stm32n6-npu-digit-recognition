@@ -1,0 +1,19 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.02 16:29:42 =~=~=~=~=~=~=~=~=~=~=~=
+
+[HW] UART OK
+[HW] NPU RAM OK
+[HW] Fuse OK
+[HW] NPU Cache OK
+[HW] XSPI RAM OK
+[HW] XSPI NOR OK
+[BENCH] CPU clock: 800000000 Hz
+assertion "ret == CMW_ERROR_NONE" failed: file "C:/Users/Utente/internship/03_STM32N6570-DK/Application/Src/app_camerapipeline.c", line 126, function: CameraPipeline_Init
+
+[HW] UART OK
+[HW] NPU RAM OK
+[HW] Fuse OK
+[HW] NPU Cache OK
+[HW] XSPI RAM OK
+[HW] XSPI NOR OK
+[BENCH] CPU clock: 800000000 Hz
+assertion "ret == CMW_ERROR_NONE" failed: file "C:/Users/Utente/internship/03_STM32N6570-DK/Application/Src/app_camerapipeline.c", line 126, function: CameraPipeline_Init

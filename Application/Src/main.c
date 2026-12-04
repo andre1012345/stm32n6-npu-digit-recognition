@@ -36,7 +36,7 @@
 #include "stlogo.h"
 #include "arm_math.h"
 
-#define TEST_MODE 2  /* 0 = live camera, 2 = MNIST benchmark on 500 test images (no camera) */
+#define TEST_MODE 0  /* 0 = live camera, 2 = MNIST benchmark on 500 test images (no camera) */
 /* BENCH_PERIOD_FRAMES: every N frames print per-stage timing statistics
    (microseconds, DWT cycle counter) on UART. 0 = disabled. */
 #define BENCH_PERIOD_FRAMES 100
@@ -50,7 +50,7 @@
 #define PREPROC_BG_RADIUS     6      /* background window = 13x13 px on the 32x32 frame */
 #define PREPROC_MIN_CONTRAST  0.06f  /* residuals below this are treated as background */
 #define PREPROC_STRETCH       0.7f   /* strokes at >= 70% of max residual map to 1.0 */
-#define PREPROC_BORDER        3      /* mode 1: zero a 3-px frame (MNIST digits always have an empty border) */
+#define PREPROC_BORDER        3      /* mode 1: zero a 3-px frame (removes corner shading; 0.77 % of the MNIST stroke on average, data_audit.ipynb) */
 
 /* Copy of the preprocessed network input (0..255) for the debug dump: the real
    input buffer is reused by the NPU as activation memory during inference. */
@@ -60,6 +60,10 @@ static uint8_t net_in_dbg[STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT];
 #endif
 
 CLASSES_TABLE;
+
+/* Confidence threshold: the system answers only if the top probability reaches it (chosen on the
+   validation set, train_mnist_cnn_2026-12.ipynb section 7); otherwise it abstains. */
+#define ACCEPT_THRESHOLD 0.75f
 
 #define LCD_FG_WIDTH  SCREEN_WIDTH
 #define LCD_FG_HEIGHT SCREEN_HEIGHT
@@ -147,17 +151,16 @@ static void SystemClock_Config(void);
 static void CONSOLE_Config(void);
 static void NPURam_enable(void);
 static void NPUCache_config(void);
-static void Display_NetworkOutput(uint32_t inference_us);
+static void Display_NetworkOutput(uint32_t frame_id, float fps, char last_label, const uint8_t *net_img);
 static void Network_Postprocess(void);
 static void Bubblesort(float *prob, int *classes, int size);
 static void LCD_init(void);
 #if DEBUG_DUMP_MS
-static void Debug_DumpInput(const uint8_t *raw_rgb, const uint8_t *net_in, int pred, int conf);
+static void Dump_Inputs(uint32_t frame_id, const uint8_t *raw_rgb, const uint8_t *net_img);
 #endif
 static void Security_Config(void);
 static void set_clk_sleep_mode(void);
 static void IAC_Config(void);
-static void Display_WelcomeScreen(void);
 static void Hardware_init(void);
 static void NeuralNetwork_init(uint32_t *nn_in_length, stai_ptr *nn_out, stai_size *number_output, int32_t nn_out_len[]);
 
@@ -320,7 +323,7 @@ static int Bench_Infer(stai_ptr nn_out[], int nout, int32_t nn_out_len[], Stat_t
   int best = 0;
   for (int i = 1; i < NB_CLASSES; i++)
     if (o[i] > o[best]) best = i;
-  *conf_pct = (int)(((int)o[best] + 128) * 100 / 256);
+  *conf_pct = (((int)o[best] + 128) * 100 + 127) / 255;   /* output scale 1/255, zero point -128, rounded */
   return best;
 }
 
@@ -356,10 +359,12 @@ static void Benchmark_Run(stai_ptr nn_out[], int nout, int32_t nn_out_len[])
       }
       int cp;
       int pred = Bench_Infer(nn_out, nout, nn_out_len, &st_npu, &cp);
+      if (p == 0)   /* every direct prediction, for the image-by-image comparison with the PC */
+        printf("[PRED] idx=%d label=%d pred=%d q=%d\r\n", k, y, pred, (int)((const int8_t *)nn_out[0])[pred]);
       cm[p][y][pred]++;
       if (pred == y) correct[p]++;
       else printf("[MISS] %s idx=%d label=%d pred=%d conf=%d%%\r\n", pname[p], k, y, pred, cp);
-      if (cp < 70) lowconf[p]++;
+      if (cp < 75) lowconf[p]++;   /* same threshold as the camera mode (0.75) */
     }
     if ((k + 1) % 100 == 0)
       printf("[BENCH] %d/%d  acc: direct=%.1f%%  preproc0=%.1f%%  preproc1=%.1f%%\r\n", k + 1, MNIST_TEST_N,
@@ -369,7 +374,7 @@ static void Benchmark_Run(stai_ptr nn_out[], int nout, int32_t nn_out_len[])
   printf("[BENCH] ===== RESULTS (%d images, %lu ms) =====\r\n", MNIST_TEST_N, (unsigned long)(HAL_GetTick() - t0));
   for (int p = 0; p < 3; p++)
   {
-    printf("[BENCH] %-9s accuracy = %d/%d = %.2f%%   (top-1 conf < 70%%: %d)\r\n", pname[p],
+    printf("[BENCH] %-9s accuracy = %d/%d = %.2f%%   (top-1 conf < 75%%: %d)\r\n", pname[p],
            correct[p], MNIST_TEST_N, 100.0f * correct[p] / MNIST_TEST_N, lowconf[p]);
   }
   for (int p = 0; p < 3; p++)
@@ -474,7 +479,7 @@ int main(void)
    *    │        Weights in NOR flash @ 0x71000000  (<5 ms @ 1 GHz, 6/7 EC epochs)
    *    │
    *    ▼
-   *  nn_out  int8[10]  — quantised output (scale=1/256, zp=-128)
+   *  nn_out  int8[10]  — quantised output (scale=1/255, zp=-128)
    *    │
    *    │  [CPU] Dequantise → nn_out_float[10] in [0,1]
    *    │  [CPU] Postprocess: bubblesort → nn_ranking[] (highest prob first)
@@ -492,8 +497,41 @@ int main(void)
   static Stat_t st_isp, st_cap, st_pre, st_npu, st_post, st_disp, st_uart, st_tot;
   uint32_t bench_t0_ms = HAL_GetTick();
 #endif
+  /* Log lines (one per event, comma separated, fixed prefix):
+   *   FRM,frame,pred,conf,answered,npu_us   every frame (conf = top probability, answered = conf >= threshold)
+   *   LBL,frame,key                         key pressed in PuTTY (ground truth typed by the tester)
+   *   RAW,frame,<1024 hex bytes>            32x32 camera luminance, every DEBUG_DUMP_MS (key 'd' toggles)
+   *   INP,frame,<1024 hex bytes>            32x32 network input (int8 + 128), same frames as RAW
+   *   TIM,...                               mean time per stage every BENCH_PERIOD_FRAMES frames */
+  static uint8_t net_in_snap[STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT];
+  uint32_t frame_id = 0;
+  char last_label = '-';
+  int dump_on = 1;
+  float fps = 0.0f;
+  uint32_t fps_t0 = HAL_GetTick();
+  printf("LOG,0,threshold=%.2f,dump=%d\r\n", ACCEPT_THRESHOLD, dump_on);
   while (1)
   {
+    frame_id++;
+
+    /* Key typed in PuTTY: test label written in the log for the analysis, ignored by the algorithm.
+       Timeout 0: returns at once if no key was pressed. Key 'd' switches the image dumps on/off. */
+    uint8_t key;
+    __HAL_UART_CLEAR_OREFLAG(&huart1);
+    if (HAL_UART_Receive(&huart1, &key, 1, 0) == HAL_OK)
+    {
+      if (key == 'd')
+      {
+        dump_on = !dump_on;
+        printf("LOG,%lu,dump=%d\r\n", (unsigned long)frame_id, dump_on);
+      }
+      else if (key > ' ' && key < 127)
+      {
+        last_label = (char)key;
+        printf("LBL,%lu,%c\r\n", (unsigned long)frame_id, last_label);
+      }
+    }
+
     uint32_t cy0 = Cycles_Now();
 
     CameraPipeline_IspUpdate();
@@ -530,6 +568,10 @@ int main(void)
      * model input format (STAI_FORMAT_S8) generated by STEdgeAI. */
     {
       Preprocess(nn_raw, (int8_t *)nn_in, PREPROC_MODE);
+      /* Copy of the exact network input (channel 0; the 3 channels are equal), taken before inference
+         because the NPU reuses the input buffer as working memory */
+      for (int i = 0; i < STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT; i++)
+        net_in_snap[i] = (uint8_t)(((int8_t *)nn_in)[3 * i] + 128);
       SCB_CleanInvalidateDCache_by_Addr(nn_in, STAI_NETWORK_IN_1_SIZE_BYTES);
     }
 
@@ -544,34 +586,37 @@ int main(void)
     for (int i = 0; i < (int)number_output; i++)
       SCB_InvalidateDCache_by_Addr(nn_out[i], nn_out_len[i]);
 
-    /* Dequantise int8 output → float probabilities (scale=1/256, zp=-128) */
+    /* Dequantise int8 output → float probabilities (scale=1/255, zp=-128, from the model) */
     {
       const int8_t *raw_out = (const int8_t *)nn_out[0];
       for (int i = 0; i < NB_CLASSES; i++)
-        nn_out_float[i] = ((int)raw_out[i] + 128) * (1.0f / 256.0f);
+        nn_out_float[i] = ((int)raw_out[i] + 128) * (1.0f / 255.0f);
     }
 
     /* --- [4] POSTPROCESS + DISPLAY ----------------------------------------- */
     Network_Postprocess();
     uint32_t cy5 = Cycles_Now();
 
-    Display_NetworkOutput(npu_us);
+    if (frame_id % 15 == 0)
+    {
+      fps = 15000.0f / (float)(HAL_GetTick() - fps_t0);
+      fps_t0 = HAL_GetTick();
+    }
+    Display_NetworkOutput(frame_id, fps, last_label, net_in_snap);
     uint32_t cy6 = Cycles_Now();
 
-    printf("[%d] %.0f%%  (%luus)\r\n",
-           nn_ranking[0],
-           nn_top1_output_class_proba * 100.0f,
-           (unsigned long)npu_us);
+    printf("FRM,%lu,%d,%.3f,%d,%lu\r\n",
+           (unsigned long)frame_id, nn_ranking[0], nn_top1_output_class_proba,
+           nn_top1_output_class_proba >= ACCEPT_THRESHOLD, (unsigned long)npu_us);
     uint32_t cy7 = Cycles_Now();
 
 #if DEBUG_DUMP_MS
     {
       static uint32_t last_dump_ms = 0;
-      if (HAL_GetTick() - last_dump_ms >= DEBUG_DUMP_MS)
+      if (dump_on && HAL_GetTick() - last_dump_ms >= DEBUG_DUMP_MS)
       {
         last_dump_ms = HAL_GetTick();
-        Debug_DumpInput(nn_raw, net_in_dbg, nn_ranking[0],
-                        (int)(nn_top1_output_class_proba * 100.0f));
+        Dump_Inputs(frame_id, nn_raw, net_in_snap);
       }
     }
 #endif
@@ -595,14 +640,15 @@ int main(void)
     Stat_Add(&st_tot,  cy7 - cy0);
     if (st_tot.n >= BENCH_PERIOD_FRAMES)
     {
+      /* TIM,frame,frames,ms,fps,dump,isp,capture,preproc,npu,postproc,display,uart,total (mean us per stage;
+         the image dumps, when on, are outside the stages and only lower the fps) */
       uint32_t el_ms = HAL_GetTick() - bench_t0_ms;
-      printf("[BENCH] ---- %lu frames in %lu ms -> %.2f fps (incl. debug dump: %s) ----\r\n",
-             (unsigned long)st_tot.n, (unsigned long)el_ms, st_tot.n * 1000.0f / (float)el_ms,
-             DEBUG_DUMP_MS ? "yes" : "no");
-      Stat_Print("isp", &st_isp);   Stat_Print("capture", &st_cap);
-      Stat_Print("preproc", &st_pre); Stat_Print("npu", &st_npu);
-      Stat_Print("postproc", &st_post); Stat_Print("display", &st_disp);
-      Stat_Print("uart", &st_uart); Stat_Print("total", &st_tot);
+      const Stat_t *st[8] = { &st_isp, &st_cap, &st_pre, &st_npu, &st_post, &st_disp, &st_uart, &st_tot };
+      printf("TIM,%lu,%lu,%lu,%.2f,%d", (unsigned long)frame_id, (unsigned long)st_tot.n,
+             (unsigned long)el_ms, st_tot.n * 1000.0f / (float)el_ms, dump_on);
+      for (int k = 0; k < 8; k++)
+        printf(",%.1f", Cyc_To_Us((double)st[k]->sum / st[k]->n));
+      printf("\r\n");
       memset(&st_isp, 0, sizeof(Stat_t)); memset(&st_cap, 0, sizeof(Stat_t));
       memset(&st_pre, 0, sizeof(Stat_t)); memset(&st_npu, 0, sizeof(Stat_t));
       memset(&st_post, 0, sizeof(Stat_t)); memset(&st_disp, 0, sizeof(Stat_t));
@@ -788,28 +834,93 @@ void IAC_IRQHandler(void)
   }
 }
 
-/**
-* @brief Display Neural Network output classification results as well as other performances informations
-*
-* @param inference_us inference time in microseconds
-*/
-static void Display_NetworkOutput(uint32_t inference_us)
+/* ---------------------------------------------------------------------------
+ * Display (800x480): three zones
+ *   left band  (0-159)   : test status  - last label typed, frame number, fps, threshold
+ *   centre     (160-639) : camera preview with the framing guide. Display and network use the same
+ *                          square crop of the sensor, so one network-input pixel = 15x15 screen pixels:
+ *                          green box = MNIST-like digit size (20 of 32 px), red box = firmware frame
+ *   right band (640-799) : decision (digit in green, or "?" when abstaining) and the 32x32 network input
+ * ------------------------------------------------------------------------- */
+#define CAM_X0      ((LCD_FG_WIDTH - LCD_FG_HEIGHT) / 2)        /* 160 */
+#define NN_PX       (LCD_FG_HEIGHT / STAI_NETWORK_IN_1_HEIGHT)  /* 15 screen px per network-input px */
+#define GUIDE_SIZE  (20 * NN_PX)                                /* 300 */
+#define RIGHT_X0    (CAM_X0 + LCD_FG_HEIGHT)                    /* 640 */
+#define INPUT_ZOOM  4                                           /* 32x32 input shown as 128x128 */
+#define ARGB4444_GREEN 0xF0F0
+#define ARGB4444_GREY  0xF999
+#define ARGB4444_WHITE 0xFFFF
+
+/* Fill a rectangle of the foreground buffer being drawn (ARGB4444) */
+static void Fg_FillBlock(int x, int y, int w, int h, uint16_t color)
+{
+  uint16_t *fb = (uint16_t *)lcd_fg_buffer[lcd_fg_buffer_rd_idx];
+  for (int j = y; j < y + h; j++)
+    for (int i = x; i < x + w; i++)
+      fb[j * LCD_FG_WIDTH + i] = color;
+}
+
+/* Draw a Font24 character enlarged 'scale' times (Font24 is the largest font available) */
+static void Fg_DrawBigChar(int x, int y, char c, int scale, uint16_t color)
+{
+  const sFONT *f = &Font24;
+  const int bytes_per_row = (f->Width + 7) / 8;
+  const uint8_t *glyph = &f->table[(c - ' ') * f->Height * bytes_per_row];
+  for (int r = 0; r < f->Height; r++)
+    for (int col = 0; col < f->Width; col++)
+      if (glyph[r * bytes_per_row + col / 8] & (0x80 >> (col % 8)))
+        Fg_FillBlock(x + col * scale, y + r * scale, scale, scale, color);
+}
+
+static void Display_NetworkOutput(uint32_t frame_id, float fps, char last_label, const uint8_t *net_img)
 {
   int ret;
 
   ret = HAL_LTDC_SetAddress_NoReload(&hlcd_ltdc, (uint32_t) lcd_fg_buffer[lcd_fg_buffer_rd_idx], LTDC_LAYER_2);
   assert(ret == HAL_OK);
-
   UTIL_LCD_Clear(0);
-  for (int i = 0; i < NB_CLASSES; i++)
-  {
-    UTIL_LCDEx_PrintfAt(0, LINE(i + 1), CENTER_MODE, "%s: %.0f%%",
-                        classes_table[nn_ranking[i]],
-                        ((float *)(pp_input))[i] * 100.0f);
-  }
-  UTIL_LCDEx_PrintfAt(0, LINE(12), CENTER_MODE, "Inference: %lu us", (unsigned long)inference_us);
+  UTIL_LCD_SetFont(&Font20);
 
-  Display_WelcomeScreen();
+  /* Centre: framing guide and firmware frame */
+  const int gx = CAM_X0 + (LCD_FG_HEIGHT - GUIDE_SIZE) / 2, gy = (LCD_FG_HEIGHT - GUIDE_SIZE) / 2;
+  UTIL_LCD_DrawRect(gx, gy, GUIDE_SIZE, GUIDE_SIZE, UTIL_LCD_COLOR_GREEN);
+  UTIL_LCD_DrawRect(gx + 1, gy + 1, GUIDE_SIZE - 2, GUIDE_SIZE - 2, UTIL_LCD_COLOR_GREEN);
+  const int fr = PREPROC_BORDER * NN_PX;
+  UTIL_LCD_DrawRect(CAM_X0 + fr, fr, LCD_FG_HEIGHT - 2 * fr, LCD_FG_HEIGHT - 2 * fr, UTIL_LCD_COLOR_RED);
+
+  /* Left band: test status */
+  UTIL_LCDEx_PrintfAt(10, 20, LEFT_MODE, "LABEL");
+  Fg_DrawBigChar(40, 50, last_label, 3, ARGB4444_WHITE);
+  UTIL_LCDEx_PrintfAt(10, 160, LEFT_MODE, "FRAME");
+  UTIL_LCDEx_PrintfAt(10, 185, LEFT_MODE, "%lu", (unsigned long)frame_id);
+  UTIL_LCDEx_PrintfAt(10, 230, LEFT_MODE, "%.1f fps", fps);
+  UTIL_LCDEx_PrintfAt(10, 275, LEFT_MODE, "thr %.2f", ACCEPT_THRESHOLD);
+
+  /* Right band: decision */
+  const int pct = (int)(nn_top1_output_class_proba * 100.0f + 0.5f);
+  if (nn_top1_output_class_proba >= ACCEPT_THRESHOLD)
+  {
+    Fg_DrawBigChar(RIGHT_X0 + 37, 20, (char)('0' + nn_ranking[0]), 5, ARGB4444_GREEN);
+    UTIL_LCDEx_PrintfAt(RIGHT_X0 + 45, 150, LEFT_MODE, "%d%%", pct);
+  }
+  else
+  {
+    Fg_DrawBigChar(RIGHT_X0 + 37, 20, '?', 5, ARGB4444_GREY);
+    UTIL_LCDEx_PrintfAt(RIGHT_X0 + 10, 150, LEFT_MODE, "ABSTAIN");
+    UTIL_LCDEx_PrintfAt(RIGHT_X0 + 10, 175, LEFT_MODE, "max %d%%", pct);
+  }
+
+  /* Right band: the 32x32 network input, enlarged */
+  UTIL_LCDEx_PrintfAt(RIGHT_X0 + 10, 260, LEFT_MODE, "NET INPUT");
+  const int ix = RIGHT_X0 + (160 - 32 * INPUT_ZOOM) / 2, iy = 290;
+  for (int y = 0; y < 32; y++)
+    for (int x = 0; x < 32; x++)
+    {
+      uint16_t n = net_img[y * 32 + x] >> 4;
+      Fg_FillBlock(ix + x * INPUT_ZOOM, iy + y * INPUT_ZOOM, INPUT_ZOOM, INPUT_ZOOM,
+                   (uint16_t)(0xF000 | (n << 8) | (n << 4) | n));
+    }
+  UTIL_LCD_DrawRect(ix - 1, iy - 1, 32 * INPUT_ZOOM + 2, 32 * INPUT_ZOOM + 2, UTIL_LCD_COLOR_WHITE);
 
   SCB_CleanDCache_by_Addr(lcd_fg_buffer[lcd_fg_buffer_rd_idx], LCD_FG_FRAMEBUFFER_SIZE);
   ret = HAL_LTDC_ReloadLayer(&hlcd_ltdc, LTDC_RELOAD_VERTICAL_BLANKING, LTDC_LAYER_2);
@@ -837,7 +948,7 @@ void Network_Postprocess(void)
   for (int i = 0; i < NB_CLASSES; i++)
     nn_ranking[i] = ranking[i];
 
-  if (nn_top1_output_class_proba < 0.75f)  /* threshold chosen on validation, see train_mnist_cnn_2026-12.ipynb */
+  if (nn_top1_output_class_proba < ACCEPT_THRESHOLD)
   {
     nn_top1_output_class_name = "Failed to classify the actual digit";
   }
@@ -873,37 +984,30 @@ static void Bubblesort(float *prob, int *classes, int size)
 
 #if DEBUG_DUMP_MS
 /**
-  * @brief  Print the 32x32 camera frame (inverted grayscale, MNIST polarity) and
-  *         the preprocessed int8 network input side by side as ASCII art.
-  *         Bright = digit stroke. Lines are prefixed so they are easy to parse.
+  * @brief  Print the exact 32x32 images of one frame, so that they can be re-run on the PC:
+  *         RAW = camera luminance (0-255, before pre-processing), INP = network input (int8 + 128).
+  *         One line each, 1024 bytes as 2048 hex digits (about 0.18 s per line at 115200 baud).
   */
-static void Debug_DumpInput(const uint8_t *raw_rgb, const uint8_t *net_in, int pred, int conf)
+static void Dump_Inputs(uint32_t frame_id, const uint8_t *raw_rgb, const uint8_t *net_img)
 {
-  static const char ramp[] = " .:-=+*#%@";   /* 10 levels, dark -> bright */
-  const int W = STAI_NETWORK_IN_1_WIDTH, H = STAI_NETWORK_IN_1_HEIGHT;
-  char line[2 * 32 + 8];
+  static const char hex[] = "0123456789ABCDEF";
+  static char line[2 * 32 * 32 + 1];
+  const int n = STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT;
 
-  printf("[IMG] begin pred=%d conf=%d%% mode=%d  (left: camera, right: network input)\r\n", pred, conf, PREPROC_MODE);
-  for (int y = 0; y < H; y++)
+  for (int i = 0; i < n; i++)
   {
-    int k = 0;
-    for (int x = 0; x < W; x++)
-    {
-      const uint8_t *px = &raw_rgb[3 * (y * W + x)];
-      int gray = (299 * px[0] + 587 * px[1] + 114 * px[2]) / 1000;
-      int v = 255 - gray;                                   /* invert: ink -> bright */
-      line[k++] = ramp[(v * 9 + 127) / 255];
-    }
-    line[k++] = ' '; line[k++] = '|'; line[k++] = ' ';
-    for (int x = 0; x < W; x++)
-    {
-      int v = net_in[y * W + x];                            /* 0..255 */
-      line[k++] = ramp[(v * 9 + 127) / 255];
-    }
-    line[k] = 0;
-    printf("[IMG] %s\r\n", line);
+    const uint8_t *px = &raw_rgb[3 * i];
+    int gray = (299 * px[0] + 587 * px[1] + 114 * px[2]) / 1000;
+    line[2 * i] = hex[gray >> 4]; line[2 * i + 1] = hex[gray & 15];
   }
-  printf("[IMG] end\r\n");
+  line[2 * n] = 0;
+  printf("RAW,%lu,%s\r\n", (unsigned long)frame_id, line);
+
+  for (int i = 0; i < n; i++)
+  {
+    line[2 * i] = hex[net_img[i] >> 4]; line[2 * i + 1] = hex[net_img[i] & 15];
+  }
+  printf("INP,%lu,%s\r\n", (unsigned long)frame_id, line);
 }
 #endif
 
@@ -937,26 +1041,6 @@ static void LCD_init(void)
   UTIL_LCD_SetTextColor(UTIL_LCD_COLOR_WHITE);
 }
 
-/**
- * @brief Displays a Welcome screen
- */
-static void Display_WelcomeScreen(void)
-{
-  static uint32_t t0 = 0;
-  if (t0 == 0)
-    t0 = HAL_GetTick();
-
-  if (HAL_GetTick() - t0 < 4000)
-  {
-    /* Draw logo */
-    UTIL_LCD_FillRGBRect(300, 100, (uint8_t *) stlogo, 200, 107);
-
-    /* Display welcome message */
-    UTIL_LCDEx_PrintfAt(0, LINE(16), CENTER_MODE, "Image Classification");
-    UTIL_LCDEx_PrintfAt(0, LINE(17), CENTER_MODE, WELCOME_MSG_1);
-    UTIL_LCDEx_PrintfAt(0, LINE(18), CENTER_MODE, WELCOME_MSG_2);
-  }
-}
 
 /**
   * @brief  DCMIPP Clock Config for DCMIPP.
