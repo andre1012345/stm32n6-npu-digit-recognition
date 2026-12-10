@@ -1,0 +1,19 @@
+12/10/2026 04:54:16 PM  __main__ -- Preparing compiler GCC
+12/10/2026 04:54:16 PM  __main__ -- Setting a breakpoint in main.c at line 119 (before the infinite loop)
+12/10/2026 04:54:16 PM  __main__ -- Copying network.c to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network.c -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network.h to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network.h -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_c_info.json to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_c_info.json -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_config.h to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_config.h -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_generate_report.txt to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_generate_report.txt -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_data.c to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.c -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_data.h to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.h -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_data_params.c to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data_params.c -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_data_params.h to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data_params.h -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Copying network_data.bin to project: C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.bin -> C:\Dev\Tools\ST\STEdgeAI\4.0\Projects\STM32N6570-DK\Applications\CM55_Validation\X-CUBE-AI\App
+12/10/2026 04:54:16 PM  __main__ -- Extracting weights location from c-files
+12/10/2026 04:54:16 PM  __main__ -- 	Weights location: 0x71000000
+12/10/2026 04:54:16 PM  __main__ -- Resetting the board...
+12/10/2026 04:54:17 PM  __main__ -- Flashing external memory -- 28.952 kB
+12/10/2026 04:54:18 PM  __main__ -- Building project (conf= N6-DK)
+12/10/2026 04:55:47 PM  __main__ -- Running the program
+12/10/2026 04:55:49 PM  __main__ -- Start operation achieved successfully

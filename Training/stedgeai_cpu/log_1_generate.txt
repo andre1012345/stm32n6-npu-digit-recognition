@@ -1,0 +1,57 @@
+ST Edge AI Core v4.0.0-20500 359356bb0
+PASS:   0%|          | 0/171 [00:00<?, ?it/s]PASS:   6%|5         | 10/171 [00:04<01:13,  2.18it/s]PASS:  11%|#         | 18/171 [00:04<00:33,  4.51it/s]PASS:  13%|#3        | 23/171 [00:04<00:23,  6.35it/s]PASS:  20%|##        | 35/171 [00:04<00:10, 12.60it/s]PASS:  32%|###2      | 55/171 [00:05<00:04, 26.29it/s]PASS:  47%|####6     | 80/171 [00:05<00:01, 47.21it/s]PASS:  60%|#####9    | 102/171 [00:05<00:01, 67.30it/s]PASS:  70%|#######   | 120/171 [00:05<00:00, 81.46it/s]PASS:  80%|########  | 137/171 [00:05<00:00, 81.09it/s]PASS:  89%|########8 | 152/171 [00:06<00:00, 44.79it/s]                                                       
+Creating c (debug) info json file C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_c_info.json
+PASS:  89%|########8 | 152/171 [00:06<00:00, 44.79it/s]PASS:  95%|#########5| 163/171 [00:06<00:00, 33.31it/s]                                                        
+ Exec/report summary (generate)
+ -------------------------------------------------------------------------------------------------------------------------------
+ model file         :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\model_2026-12_adjusted\mnist_cnn_32x32_int8.onnx   
+ type               :   onnx                                                                                                    
+ c_name             :   network                                                                                                 
+ compression        :   lossless                                                                                                
+ options            :   allocate-inputs, allocate-outputs, multi-heaps                                                          
+ optimization       :   balanced                                                                                                
+ target/series      :   stm32n6                                                                                                 
+ memory pool        :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\mypool_N6.json                        
+ workspace dir      :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\ws                                    
+ output dir         :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out                                   
+ model_fmt          :   ss/sa per channel                                                                                       
+ model_name         :   mnist_cnn_32x32_int8                                                                                    
+ model_hash         :   0x6ea464111de716029ca69f606deece2f                                                                      
+ params #           :   28,394 items (110.91 KiB)                                                                               
+ -------------------------------------------------------------------------------------------------------------------------------
+ input 1/1          :   'input', int8(1x32x32x3), 3.00 KBytes, QLinear(0.003921569,-128,int8), activations                      
+ output 1/1         :   'output_QuantizeLin..conversion', int8(1x10), 10 Bytes, QLinear(0.003921569,-128,int8), activations     
+ macc               :   2,835,448                                                                                               
+ weights (ro)       :   28,952 B (28.27 KiB) (1 segment) / -84,624(-74.5%) vs float model                                       
+ activations (rw)   :   7,844 B (7.66 KiB) (1 segment) *                                                                        
+ ram (total)        :   7,844 B (7.66 KiB) = 7,844 + 0 + 0                                                                      
+ -------------------------------------------------------------------------------------------------------------------------------
+ (*) 'input'/'output' buffers are allocated in the activations buffer
+  
+  Memory-pools summary (activations/ domain)
+  --------------- -------- ------------------------ --------- 
+  name            id       used                     buffer#   
+  --------------- -------- ------------------------ --------- 
+  POOL_INTERNAL   0        7.66 KiB (0.7%)          19        
+  POOL_NPU        unused   -                        0         
+  POOL_EXT        unused   -                        0         
+  weights_array   3        28.27 KiB (2895200.0%)   10        
+  --------------- -------- ------------------------ --------- 
+  Warning: ['POOL_NPU', 'POOL_EXT'] memory pool s not used
+PASS:  95%|#########5| 163/171 [00:06<00:00, 33.31it/s]                                                       
+Computing AI RT data/code size (target=stm32n6)..
+PASS:  95%|#########5| 163/171 [00:06<00:00, 33.31it/s]                                                        -> compiler "gcc:arm-none-eabi-gcc" is not in the PATH
+PASS:  95%|#########5| 163/171 [00:06<00:00, 33.31it/s]                                                       
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        Generated files (8)
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        ---------------------------------------------------------------------------------------------
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data_params.h
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data_params.c
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.h
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.c
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.bin
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_config.h
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network.h
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                        C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network.c
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]                                                       
+Creating txt report file C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_generate_report.txt
+PASS:  95%|#########5| 163/171 [00:07<00:00, 33.31it/s]PASS: 100%|##########| 171/171 [00:11<00:00,  7.55it/s]                                                       elapsed time (GENERATE): 25.352s

@@ -1,0 +1,285 @@
+ST Edge AI Core v4.0.0-20500 359356bb0
+Created date          : 2026-12-10 16:54:07
+Parameters            : generate -m ..\model_2026-12_adjusted\mnist_cnn_32x32_int8.onnx --target stm32n6 --c-api legacy --binary --address 0x71000000 --memory-pool mypool_N6.json --name network --output out --workspace ws
+
+Exec/report summary (generate)
+-------------------------------------------------------------------------------------------------------------------------------
+model file         :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\model_2026-12_adjusted\mnist_cnn_32x32_int8.onnx   
+type               :   onnx                                                                                                    
+c_name             :   network                                                                                                 
+compression        :   lossless                                                                                                
+options            :   allocate-inputs, allocate-outputs, multi-heaps                                                          
+optimization       :   balanced                                                                                                
+target/series      :   stm32n6                                                                                                 
+memory pool        :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\mypool_N6.json                        
+workspace dir      :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\ws                                    
+output dir         :   C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out                                   
+model_fmt          :   ss/sa per channel                                                                                       
+model_name         :   mnist_cnn_32x32_int8                                                                                    
+model_hash         :   0x6ea464111de716029ca69f606deece2f                                                                      
+params #           :   28,394 items (110.91 KiB)                                                                               
+-------------------------------------------------------------------------------------------------------------------------------
+input 1/1          :   'input', int8(1x32x32x3), 3.00 KBytes, QLinear(0.003921569,-128,int8), activations                      
+output 1/1         :   'output_QuantizeLin..conversion', int8(1x10), 10 Bytes, QLinear(0.003921569,-128,int8), activations     
+macc               :   2,835,448                                                                                               
+weights (ro)       :   28,952 B (28.27 KiB) (1 segment) / -84,624(-74.5%) vs float model                                       
+activations (rw)   :   7,844 B (7.66 KiB) (1 segment) *                                                                        
+ram (total)        :   7,844 B (7.66 KiB) = 7,844 + 0 + 0                                                                      
+-------------------------------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers are allocated in the activations buffer
+ 
+ Memory-pools summary (activations/ domain)
+ --------------- -------- ------------------------ --------- 
+ name            id       used                     buffer#   
+ --------------- -------- ------------------------ --------- 
+ POOL_INTERNAL   0        7.66 KiB (0.7%)          19        
+ POOL_NPU        unused   -                        0         
+ POOL_EXT        unused   -                        0         
+ weights_array   3        28.27 KiB (2895200.0%)   10        
+ --------------- -------- ------------------------ --------- 
+ Warning: ['POOL_NPU', 'POOL_EXT'] memory pool s not used
+
+Model name - mnist_cnn_32x32_int8
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+m_id   layer (type,original)                                            oshape                 param/size             macc                     connected to   | c_size             c_macc                  c_type                                
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+0      input (Input, )                                                  [b:1,h:32,w:32,c:3]                                                                   |                                            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+7      functional_1_dense..eOp0_const (Placeholder, DequantizeLinear)   [b:64]                 64/256                                                         | -256(-100.0%)                              
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+8      functional_1_dense..tput_const (Placeholder, DequantizeLinear)   [b:64,c:64]            4,096/16,384                                                   | -16,384(-100.0%)                           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+9      functional_1_outpu..eOp0_const (Placeholder, DequantizeLinear)   [b:10]                 10/40                                                          | -40(-100.0%)                               
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+10     functional_1_outpu..tput_const (Placeholder, DequantizeLinear)   [b:64,c:10]            640/2,560                                                      | -2,560(-100.0%)                            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+11     functional_1_conv2..iasAdd__60 (Transpose, Transpose)            [b:1,h:32,w:32,c:3]                          1,536                            input   |                    -1,536(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+12     functional_1_conv2..ear_Output (Conversion, QuantizeLinear)      [b:1,h:32,w:32,c:3]                          6,144   functional_1_conv2..iasAdd__60   |                    -6,144(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+13     functional_1_conv2..ear_Output (Conversion, DequantizeLinear)    [b:1,h:32,w:32,c:3]                          6,144   functional_1_conv2..ear_Output   |                    -6,144(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+14     functional_1_conv2d_1_Relu0 (Conv2D, Conv)                       [b:1,h:32,w:32,c:16]   448/1,792           442,384   functional_1_conv2..ear_Output   | -1,792(-100.0%)    -442,384(-100.0%)       
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+15     functional_1_conv2..ear_Output (Conversion, QuantizeLinear)      [b:1,h:32,w:32,c:16]                        32,768      functional_1_conv2d_1_Relu0   |                    -32,768(-100.0%)        
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+16     functional_1_conv2..ear_Output (Conversion, DequantizeLinear)    [b:1,h:32,w:32,c:16]                        32,768   functional_1_conv2..ear_Output   |                    -32,768(-100.0%)        
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+17     functional_1_max_p..MaxPool2d0 (Pool, MaxPool)                   [b:1,h:16,w:16,c:16]                        16,384   functional_1_conv2..ear_Output   | +496(+100.0%)      +442,384(+2700.1%)      Conv2D_[0]                            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+18     functional_1_max_p..ear_Output (Conversion, QuantizeLinear)      [b:1,h:16,w:16,c:16]                         8,192   functional_1_max_p..MaxPool2d0   |                    -8,192(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+19     functional_1_max_p..ear_Output (Conversion, DequantizeLinear)    [b:1,h:16,w:16,c:16]                         8,192   functional_1_max_p..ear_Output   |                    -8,192(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+20     functional_1_conv2d_1_2_Relu0 (Conv2D, Conv)                     [b:1,h:16,w:16,c:32]   4,640/18,560      1,179,680   functional_1_max_p..ear_Output   | -18,560(-100.0%)   -1,179,680(-100.0%)     Pad_[1]                               
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+21     functional_1_conv2..ear_Output (Conversion, QuantizeLinear)      [b:1,h:16,w:16,c:32]                        16,384    functional_1_conv2d_1_2_Relu0   |                    -16,384(-100.0%)        
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+22     functional_1_conv2..ear_Output (Conversion, DequantizeLinear)    [b:1,h:16,w:16,c:32]                        16,384   functional_1_conv2..ear_Output   |                    -16,384(-100.0%)        
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+23     functional_1_max_p..MaxPool2d0 (Pool, MaxPool)                   [b:1,h:8,w:8,c:32]                           8,192   functional_1_conv2..ear_Output   | +4,736(+100.0%)    +1,179,680(+14400.4%)   Conv2D_[2]                            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+24     functional_1_max_p..ear_Output (Conversion, QuantizeLinear)      [b:1,h:8,w:8,c:32]                           4,096   functional_1_max_p..MaxPool2d0   |                    -4,096(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+25     functional_1_max_p..ear_Output (Conversion, DequantizeLinear)    [b:1,h:8,w:8,c:32]                           4,096   functional_1_max_p..ear_Output   |                    -4,096(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+26     functional_1_conv2d_2_1_Relu0 (Conv2D, Conv)                     [b:1,h:8,w:8,c:64]     18,496/73,984     1,179,712   functional_1_max_p..ear_Output   | -55,296(-74.7%)                            Pad_/Conv2D_[3, 4]                    
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+27     functional_1_conv2..ear_Output (Conversion, QuantizeLinear)      [b:1,h:8,w:8,c:64]                           8,192    functional_1_conv2d_2_1_Relu0   |                    -8,192(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+28     functional_1_conv2..ear_Output (Conversion, DequantizeLinear)    [b:1,h:8,w:8,c:64]                           8,192   functional_1_conv2..ear_Output   |                    -8,192(-100.0%)         
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+29     functional_1_globa..2d_1_Mean0 (Pool, GlobalAveragePool)         [b:1,h:1,w:1,c:64]                           4,096   functional_1_conv2..ear_Output   |                                            Pool_[5]                              
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+30     functional_1_globa..ear_Output (Conversion, QuantizeLinear)      [b:1,h:1,w:1,c:64]                             128   functional_1_globa..2d_1_Mean0   |                    -128(-100.0%)           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+31     functional_1_globa..ear_Output (Conversion, DequantizeLinear)    [b:1,h:1,w:1,c:64]                             128   functional_1_globa..ear_Output   |                    -128(-100.0%)           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+32     functional_1_globa..ueeze__270 (Reshape, Squeeze)                [b:1,c:64]                                           functional_1_globa..ear_Output   |                                            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+33     functional_1_globa..ear_Output (Conversion, QuantizeLinear)      [b:1,c:64]                                     128   functional_1_globa..ueeze__270   |                    -128(-100.0%)           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+34     functional_1_globa..ear_Output (Conversion, DequantizeLinear)    [b:1,c:64]                                     128   functional_1_globa..ear_Output   |                    -128(-100.0%)           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+35     functional_1_dense_1_Relu0 (Gemm, Gemm)                          [b:1,c:64]                                   4,160   functional_1_globa..ear_Output   | +4,352(+100.0%)                            Dense_[6]                             
+                                                                                                                             functional_1_dense..tput_const   | 
+                                                                                                                             functional_1_dense..eOp0_const   | 
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+36     functional_1_dense..ear_Output (Conversion, QuantizeLinear)      [b:1,c:64]                                     128       functional_1_dense_1_Relu0   |                    -128(-100.0%)           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+37     functional_1_dense..ear_Output (Conversion, DequantizeLinear)    [b:1,c:64]                                     128   functional_1_dense..ear_Output   |                    -128(-100.0%)           
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+38     functional_1_output_1_BiasAdd0 (Gemm, Gemm)                      [b:1,c:10]                                     650   functional_1_dense..ear_Output   | +680(+100.0%)      +20(+3.1%)              Dense_/Conversion_[7, 8]              
+                                                                                                                             functional_1_outpu..tput_const   | 
+                                                                                                                             functional_1_outpu..eOp0_const   | 
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+39     functional_1_outpu..ear_Output (Conversion, QuantizeLinear)      [b:1,c:10]                                      20   functional_1_output_1_BiasAdd0   |                    -20(-100.0%)            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+40     functional_1_outpu..ear_Output (Conversion, DequantizeLinear)    [b:1,c:10]                                      20   functional_1_outpu..ear_Output   |                    -20(-100.0%)            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+41     output_QuantizeLinear_Input (Nonlinearity, Softmax)              [b:1,c:10]                                     150   functional_1_outpu..ear_Output   |                    +20(+13.3%)             Nonlinearity_/Conversion_[o][9, 10]   
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+42     output_QuantizeLinear_Output (Conversion, QuantizeLinear)        [b:1,c:10]                                      20      output_QuantizeLinear_Input   |                    -20(-100.0%)            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+43     output (Conversion, DequantizeLinear)                            [b:1,c:10]                                      20     output_QuantizeLinear_Output   |                    -20(-100.0%)            
+------ ---------------------------------------------------------------- ---------------------- --------------- ----------- -------------------------------- --- ------------------ ----------------------- ------------------------------------- 
+model/c-model: macc=2,989,344/2,835,448 -153,896(-5.1%) weights=113,576/28,952 -84,624(-74.5%) activations=--/7,844 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : mnist_cnn_32x32_int8
+c-name                : network
+c-node #              : 11
+c-array #             : 29
+activations size      : 7844 (1 segment)
+weights size          : 28952 (1 segment)
+macc                  : 2835448
+inputs                : ['input_output']
+outputs               : ['output_QuantizeLinear_Input_0_conversion_output']
+
+C-Arrays (29)
+------ ------------------------------------------------------ ------------- --------------------------- ----------- --------- 
+c_id   name (*_array)                                         item/size     domain/mem-pool             c-type      comment   
+------ ------------------------------------------------------ ------------- --------------------------- ----------- --------- 
+0      functional_1_conv2d_1_2_Relu0_bias                     32/128        weights/weights             const s32             
+1      functional_1_conv2d_1_2_Relu0_output                   2048/2048     activations/POOL_INTERNAL   s8                    
+2      functional_1_conv2d_1_2_Relu0_pad_before_output        5184/5184     activations/POOL_INTERNAL   s8                    
+3      functional_1_conv2d_1_2_Relu0_scratch0                 832/832       activations/POOL_INTERNAL   s8                    
+4      functional_1_conv2d_1_2_Relu0_scratch1                 1024/1024     activations/POOL_INTERNAL   s8                    
+5      functional_1_conv2d_1_2_Relu0_weights                  4608/4608     weights/weights             const s8              
+6      functional_1_conv2d_1_Relu0_bias                       16/64         weights/weights             const s32             
+7      functional_1_conv2d_1_Relu0_output                     4096/4096     activations/POOL_INTERNAL   s8                    
+8      functional_1_conv2d_1_Relu0_scratch0                   256/256       activations/POOL_INTERNAL   s8                    
+9      functional_1_conv2d_1_Relu0_scratch1                   1024/1024     activations/POOL_INTERNAL   s8                    
+10     functional_1_conv2d_1_Relu0_weights                    432/432       weights/weights             const s8              
+11     functional_1_conv2d_2_1_Relu0_bias                     64/256        weights/weights             const s32             
+12     functional_1_conv2d_2_1_Relu0_output                   4096/4096     activations/POOL_INTERNAL   s8                    
+13     functional_1_conv2d_2_1_Relu0_pad_before_output        3200/3200     activations/POOL_INTERNAL   s8                    
+14     functional_1_conv2d_2_1_Relu0_scratch0                 1664/1664     activations/POOL_INTERNAL   s8                    
+15     functional_1_conv2d_2_1_Relu0_weights                  18432/18432   weights/weights             const s8              
+16     functional_1_dense_1_Relu0_bias                        64/256        weights/weights             const s32             
+17     functional_1_dense_1_Relu0_output                      64/64         activations/POOL_INTERNAL   s8                    
+18     functional_1_dense_1_Relu0_scratch0                    384/768       activations/POOL_INTERNAL   s16                   
+19     functional_1_dense_1_Relu0_weights                     4096/4096     weights/weights             const s8              
+20     functional_1_global_average_pooling2d_1_Mean0_output   64/64         activations/POOL_INTERNAL   s8                    
+21     functional_1_output_1_BiasAdd0_0_conversion_output     10/40         activations/POOL_INTERNAL   float                 
+22     functional_1_output_1_BiasAdd0_bias                    10/40         weights/weights             const s32             
+23     functional_1_output_1_BiasAdd0_output                  10/10         activations/POOL_INTERNAL   s8                    
+24     functional_1_output_1_BiasAdd0_scratch0                60/120        activations/POOL_INTERNAL   s16                   
+25     functional_1_output_1_BiasAdd0_weights                 640/640       weights/weights             const s8              
+26     input_output                                           3072/3073     activations/POOL_INTERNAL   s8          /input    
+27     output_QuantizeLinear_Input_0_conversion_output        10/10         activations/POOL_INTERNAL   s8          /output   
+28     output_QuantizeLinear_Input_output                     10/40         activations/POOL_INTERNAL   float                 
+------ ------------------------------------------------------ ------------- --------------------------- ----------- --------- 
+
+C-Layers (11)
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+c_id   name (*_layer)                                  id   layer_type      macc      rom     tensors                                                   shape (array id)        
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+0      functional_1_conv2d_1_Relu0                     17   Conv2D          458768    496     I: input_output                                           int8(1x32x32x3) (26)    
+                                                                                              S: functional_1_conv2d_1_Relu0_scratch0                                           
+                                                                                              S: functional_1_conv2d_1_Relu0_scratch1                                           
+                                                                                              W: functional_1_conv2d_1_Relu0_weights                    int8(16x3x3x3) (10)     
+                                                                                              W: functional_1_conv2d_1_Relu0_bias                       int32(16) (6)           
+                                                                                              O: functional_1_conv2d_1_Relu0_output                     int8(1x16x16x16) (7)    
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+1      functional_1_conv2d_1_2_Relu0_pad_before        20   Pad             0         0       I: functional_1_conv2d_1_Relu0_output                     int8(1x16x16x16) (7)    
+                                                                                              O: functional_1_conv2d_1_2_Relu0_pad_before_output        int8(1x18x18x16) (2)    
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+2      functional_1_conv2d_1_2_Relu0                   23   Conv2D          1187872   4736    I: functional_1_conv2d_1_2_Relu0_pad_before_output        int8(1x18x18x16) (2)    
+                                                                                              S: functional_1_conv2d_1_2_Relu0_scratch0                                         
+                                                                                              S: functional_1_conv2d_1_2_Relu0_scratch1                                         
+                                                                                              W: functional_1_conv2d_1_2_Relu0_weights                  int8(32x3x3x16) (5)     
+                                                                                              W: functional_1_conv2d_1_2_Relu0_bias                     int32(32) (0)           
+                                                                                              O: functional_1_conv2d_1_2_Relu0_output                   int8(1x8x8x32) (1)      
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+3      functional_1_conv2d_2_1_Relu0_pad_before        26   Pad             0         0       I: functional_1_conv2d_1_2_Relu0_output                   int8(1x8x8x32) (1)      
+                                                                                              O: functional_1_conv2d_2_1_Relu0_pad_before_output        int8(1x10x10x32) (13)   
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+4      functional_1_conv2d_2_1_Relu0                   26   Conv2D          1179712   18688   I: functional_1_conv2d_2_1_Relu0_pad_before_output        int8(1x10x10x32) (13)   
+                                                                                              S: functional_1_conv2d_2_1_Relu0_scratch0                                         
+                                                                                              W: functional_1_conv2d_2_1_Relu0_weights                  int8(64x3x3x32) (15)    
+                                                                                              W: functional_1_conv2d_2_1_Relu0_bias                     int32(64) (11)          
+                                                                                              O: functional_1_conv2d_2_1_Relu0_output                   int8(1x8x8x64) (12)     
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+5      functional_1_global_average_pooling2d_1_Mean0   29   Pool            4096      0       I: functional_1_conv2d_2_1_Relu0_output                   int8(1x8x8x64) (12)     
+                                                                                              O: functional_1_global_average_pooling2d_1_Mean0_output   int8(1x1x1x64) (20)     
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+6      functional_1_dense_1_Relu0                      35   Dense           4160      4352    I: functional_1_global_average_pooling2d_1_Mean0_output   int8(1x1x1x64) (20)     
+                                                                                              S: functional_1_dense_1_Relu0_scratch0                                            
+                                                                                              W: functional_1_dense_1_Relu0_weights                     int8(64x64) (19)        
+                                                                                              W: functional_1_dense_1_Relu0_bias                        int32(64) (16)          
+                                                                                              O: functional_1_dense_1_Relu0_output                      int8(1x64) (17)         
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+7      functional_1_output_1_BiasAdd0                  38   Dense           650       680     I: functional_1_dense_1_Relu0_output                      int8(1x64) (17)         
+                                                                                              S: functional_1_output_1_BiasAdd0_scratch0                                        
+                                                                                              W: functional_1_output_1_BiasAdd0_weights                 int8(10x64) (25)        
+                                                                                              W: functional_1_output_1_BiasAdd0_bias                    int32(10) (22)          
+                                                                                              O: functional_1_output_1_BiasAdd0_output                  int8(1x10) (23)         
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+8      functional_1_output_1_BiasAdd0_0_conversion     38   Conversion      20        0       I: functional_1_output_1_BiasAdd0_output                  int8(1x10) (23)         
+                                                                                              O: functional_1_output_1_BiasAdd0_0_conversion_output     f32(1x10) (21)          
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+9      output_QuantizeLinear_Input                     41   Nonlinearity    150       0       I: functional_1_output_1_BiasAdd0_0_conversion_output     f32(1x10) (21)          
+                                                                                              O: output_QuantizeLinear_Input_output                     f32(1x10) (28)          
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+10     output_QuantizeLinear_Input_0_conversion        41   Conversion      20        0       I: output_QuantizeLinear_Input_output                     f32(1x10) (28)          
+                                                                                              O: output_QuantizeLinear_Input_0_conversion_output        int8(1x10) (27)         
+------ ----------------------------------------------- ---- --------------- --------- ------- --------------------------------------------------------- ----------------------- 
+
+
+
+Number of operations per c-layer
+------- ------ ---------------------------------------------- ----------- ------------- 
+c_id    m_id   name (type)                                            #op          type 
+------- ------ ---------------------------------------------- ----------- ------------- 
+0       17     functional_1_conv2d_1_Relu0 (Conv2D)               458,768    smul_s8_s8 
+1       20     functional_1_conv2..pad_before (Pad)                     0    smul_s8_s8 
+2       23     functional_1_conv2d_1_2_Relu0 (Conv2D)           1,187,872    smul_s8_s8 
+3       26     functional_1_conv2..pad_before (Pad)                     0    smul_s8_s8 
+4       26     functional_1_conv2d_2_1_Relu0 (Conv2D)           1,179,712    smul_s8_s8 
+5       29     functional_1_globa..2d_1_Mean0 (Pool_Avg)            4,096    smul_s8_s8 
+6       35     functional_1_dense_1_Relu0 (Dense)                   4,160    smul_s8_s8 
+7       38     functional_1_output_1_BiasAdd0 (Dense)                 650    smul_s8_s8 
+8       38     functional_1_outpu..conversion (Conversion)             20   smul_s8_f32 
+9       41     output_QuantizeLinear_Input (Nonlinearity)             150    op_f32_f32 
+10      41     output_QuantizeLin..conversion (Conversion)             20   smul_f32_s8 
+------- ------ ---------------------------------------------- ----------- ------------- 
+total                                                           2,835,448 
+
+Number of operation types
+---------------- ----------- ----------- 
+operation type             #           % 
+---------------- ----------- ----------- 
+smul_s8_s8         2,835,258      100.0% 
+smul_s8_f32               20        0.0% 
+op_f32_f32               150        0.0% 
+smul_f32_s8               20        0.0% 
+
+Complexity report (model)
+------ ------------------------------------------ ------------------------- ------------------------- --------- 
+m_id   name                                       c_macc                    c_rom                     c_id      
+------ ------------------------------------------ ------------------------- ------------------------- --------- 
+17     functional_1_max_pooling2d_1_MaxPool2d0    ||||||            16.2%   |                  1.7%   [0]       
+20     functional_1_conv2d_1_2_Relu0              |                  0.0%   |                  0.0%   [1]       
+23     functional_1_max_pooling2d_1..MaxPool2d0   ||||||||||||||||  41.9%   ||||              16.4%   [2]       
+26     functional_1_conv2d_2_1_Relu0              |||||||||||||||   41.6%   ||||||||||||||||  64.5%   [3, 4]    
+29     functional_1_global_average_..2d_1_Mean0   |                  0.1%   |                  0.0%   [5]       
+35     functional_1_dense_1_Relu0                 |                  0.1%   ||||              15.0%   [6]       
+38     functional_1_output_1_BiasAdd0             |                  0.0%   |                  2.3%   [7, 8]    
+41     output_QuantizeLinear_Input                |                  0.0%   |                  0.0%   [9, 10]   
+------ ------------------------------------------ ------------------------- ------------------------- --------- 
+macc=2,835,448 weights=28,952 act=7,844 ram_io=0
+
+Generated files (8)
+--------------------------------------------------------------------------------------------- 
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data_params.h   
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data_params.c   
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.h          
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.c          
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_data.bin        
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network_config.h        
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network.h               
+C:\Users\Utente\internship\03_STM32N6570-DK\Training\stedgeai_cpu\out\network.c               

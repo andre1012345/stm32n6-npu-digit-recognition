@@ -1,0 +1,3 @@
+ws/
+out*/*.csv
+out*/*.npy
