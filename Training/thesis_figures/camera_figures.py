@@ -1,46 +1,37 @@
 """Thesis figures 5.4 and 5.6: outcome of the camera tests and top probability per frame.
 
-Reads the three camera logs in Doc/logs and writes camera_outcomes.png and camera_confidence.png
+Reads the three camera logs (lib/logs.py) and writes camera_outcomes.png and camera_confidence.png
 into ../../thesis/figures (or the folder given as first argument).
 """
 import sys
 from pathlib import Path
 
 import numpy as np
+import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
 HERE = Path(__file__).resolve().parent
-LOGS = HERE.parent / 'Doc' / 'logs'
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE.parent.parent / 'thesis' / 'figures'
-THR, TRIM, W = 0.75, 6, 5.4
+sys.path.insert(0, str(HERE.parent))
+from lib.config import THRESHOLD as THR, REPO
+from lib.logs import read_camera_log, labelled_intervals
+
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent / 'thesis' / 'figures'
+W = 5.4
 BLUE, GREY, VERM = '#3B6FB6', '#B8B8B8', '#D55E00'
 plt.rcParams.update({'font.size': 10, 'axes.titlesize': 10, 'axes.labelsize': 10, 'xtick.labelsize': 8,
                      'ytick.labelsize': 8, 'legend.fontsize': 9, 'axes.spines.top': False,
                      'axes.spines.right': False, 'savefig.dpi': 400, 'savefig.bbox': 'tight'})
 
 
-def read(name):
+def read(run):
     """(key, predicted digit, top probability, answered) for every frame inside a labelled interval."""
-    lines = (LOGS / name).read_text(errors='ignore').splitlines()
-    lines = lines[[i for i, l in enumerate(lines) if l.startswith('LOG,0,')][-1]:]
-    frames, labels = {}, []
-    for l in lines:
-        p = l.strip().split(',')
-        if p[0] == 'FRM' and len(p) == 6:
-            frames[int(p[1])] = (int(p[2]), float(p[3]), int(p[4]))
-        elif p[0] == 'LBL' and len(p) == 3:
-            labels.append((int(p[1]), p[2]))
-    rows = []
-    for (f0, k), (f1, _) in zip(labels, labels[1:]):
-        if k.isdigit() or k.lower() == 'w':
-            rows += [(k, *frames[i]) for i in range(f0 + TRIM, f1 - TRIM) if i in frames]
-    return rows
+    log = read_camera_log(run)
+    return [('w' if lab == 'blank' else str(lab), *log['frames'][f])
+            for lab, ids in labelled_intervals(log) for f in ids if f in log['frames']]
 
 
-D = {'Daylight': read('2026-12-04_paper_3_daylight.log'),
-     'Ceiling light': read('2026-12-04_paper_4_lamp.log'),
-     'Desk lamp, shadow': read('2026-12-04_paper_5_shadow.log')}
+D = {'Daylight': read('daylight'), 'Ceiling light': read('ceiling'), 'Desk lamp, shadow': read('shadow')}
 
 # ---- Figure 5.4: frame outcomes per lighting condition
 conds, out = list(D), []
