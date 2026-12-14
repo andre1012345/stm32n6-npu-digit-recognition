@@ -1,1 +1,4 @@
 __pycache__/
+scripts/ws/
+results/cpu_vs_npu/out*/*.csv
+results/cpu_vs_npu/out*/*.npy

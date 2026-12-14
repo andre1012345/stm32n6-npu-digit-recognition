@@ -33,7 +33,7 @@ Il sistema è una catena di cinque anelli; ognuno produce l'ingresso del success
 
 ### 2.2 Conversione per la scheda (STEdgeAI)
 
-- **Quantizzazione** per canale a int8 (ST Edge AI Developer Cloud), compilazione in locale con ST Edge AI Core 4.0 (`Training/stedgeai/generate_model.bat`, stessa versione del runtime nel progetto): pesi da 110,9 KB (float32) a **27,6 KB** (int8).
+- **Quantizzazione** per canale a int8 (ST Edge AI Developer Cloud), compilazione in locale con ST Edge AI Core 4.0 (`Training/scripts/compile_npu.bat`, stessa versione del runtime nel progetto): pesi da 110,9 KB (float32) a **27,6 KB** (int8).
 - Compilazione per la NPU Neural-ART: il codice generato e i pesi sono in `Model/`:
   - `network.c`, `stai_network.c/.h` — codice che configura ed esegue la NPU;
   - `network_atonbuf.xSPI2.bin` — pesi, da scrivere nella flash NOR esterna a `0x71000000`.
@@ -200,7 +200,7 @@ Il firmware non è stato scritto da zero. Il progetto parte dal repository uffic
 | **Modello**: addestramento, export ONNX, quantizzazione int8 e conversione per la NPU | **originale** | notebook `Training/`, file generati in `Model/` (sostituiscono i modelli d'esempio) |
 | **Configurazione dell'applicazione** (`app_config.h`: 10 classi, testi) | ST → **modificata** | 145 → 49 righe |
 | **`main.c`** | ST → **esteso** | 732 → ~1 200 righe (+511 / −41 rispetto a ST, prima delle modifiche del 22/10) |
-| **Script e strumenti**: `flash.ps1`, generatore di `mnist_test.h`, `Training/stedgeai/generate_model.bat`, pagina *MNIST Test Card* | **originali** | — |
+| **Script e strumenti**: `flash.ps1`, generatore di `mnist_test.h`, `Training/scripts/compile_npu.bat`, pagina *MNIST Test Card* | **originali** | — |
 | **Riorganizzazione del repository** (rimozione Nucleo e modelli d'esempio, progetto CubeIDE compilabile da un clone) | **originale** | — |
 | **Metodologia di test, misure, analisi e documentazione** | **originale** | `Doc/` |
 

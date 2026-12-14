@@ -1,0 +1,24 @@
+{
+  "experiment": "shadow",
+  "shadow_prob": 0.5,
+  "noise_sigma": 0.0,
+  "blank_fraction": 0.0,
+  "seed": 42,
+  "epochs": 20,
+  "tf_version": "2.21.0",
+  "final_val_acc": 0.9800000190734863,
+  "test_direct": {
+    "new": 0.9799,
+    "thesis": 0.9821,
+    "only_thesis": 124,
+    "only_new": 102,
+    "p": 0.16229691356513673
+  },
+  "test_camera": {
+    "new": 0.9827,
+    "thesis": 0.9702,
+    "only_thesis": 95,
+    "only_new": 220,
+    "p": 1.4379026912129574e-12
+  }
+}

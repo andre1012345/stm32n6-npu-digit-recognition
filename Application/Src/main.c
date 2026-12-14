@@ -62,7 +62,7 @@ static uint8_t net_in_dbg[STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT];
 CLASSES_TABLE;
 
 /* Confidence threshold: the system answers only if the top probability reaches it (chosen on the
-   validation set, train_mnist_cnn_2026-12.ipynb section 7); otherwise it abstains. */
+   validation set, Training/notebooks/train_baseline.ipynb section 7); otherwise it abstains. */
 #define ACCEPT_THRESHOLD 0.75f
 
 #define LCD_FG_WIDTH  SCREEN_WIDTH

@@ -1,44 +1,65 @@
-# Training - modello, analisi ed esperimenti
+# Training - modelli, notebook, script e risultati
 
-## Mappa
-| Cartella / file | Cosa fa | Risultato | In tesi |
+```
+Training/
+├── models/          i modelli: baseline/ e shadow_trained/ (ognuno con npu/ = codice compilato per la NPU)
+├── notebooks/       addestramento, quantizzazione, analisi (Jupyter / Colab)
+├── scripts/         script Python e .bat; lib/ = codice comune; st_config/ = file di configurazione ST
+├── results/         un README.md per esperimento, con csv, figure e log
+└── archive/         notebook e modelli di giugno e ottobre 2026 (storici)
+```
+
+## I due modelli
+| Modello | Cos'e' | Dove | Tesi |
 |---|---|---|---|
-| `train_mnist_cnn_2026-12.ipynb` | Addestramento (Colab), soglia 0,75, export ONNX + calibrazione | `model_2026-12_adjusted/` | cap. 4 |
-| `post_training_quantization.ipynb` | Quantizzazione int8 con ONNX Runtime, float vs int8 sul test set | `model_2026-12_adjusted/*_int8.onnx` | 4.2, 5.2 |
-| `data_audit.ipynb` | Analisi dei dati prima dell'addestramento | - | cap. 4 |
-| `stedgeai/` | Compilazione per la NPU (`generate_model.bat`, ST Edge AI 4.0 locale) | `stedgeai/out/` -> `../Model/` | 3.2, 4.3 |
-| `board_analysis.ipynb` | Analisi dei log della scheda per la tesi. **Congelato**: e' la prova dei numeri gia' scritti | - | 5.3-5.6 |
-| `thesis_figures/camera_figures.py` | Figure 5.4 e 5.6 (esiti e confidenza dei test camera) | `../../thesis/figures/` | 5.6 |
-| `A1_cpu/` | **A1**: stessa rete sulla sola CPU (progetto ST CM55_Validation) | `A1_cpu/RISULTATI.md` | 5.3, 5.4 |
-| `B1_shadow_test/` | **B1**: stress test delle ombre (`run.py`) | `B1_shadow_test/RISULTATI.md` | da scrivere |
-| `lib/` | Codice comune agli esperimenti (vedi sotto) | - | - |
-| `archive/` | Notebook e modelli di giugno e ottobre (storici) | - | - |
+| **baseline** | la rete addestrata su MNIST; e' quella in `../Model/` (firmware) | `models/baseline/` | cap. 4, §5.2-5.7 |
+| **shadow-trained** | stessa rete, addestrata su immagini con ombre sintetiche | `models/shadow_trained/` | §5.8 |
 
-## lib/ - scritto una volta, importato dagli esperimenti
-| Modulo | Contenuto |
+## Notebook
+| File | Cosa fa | Tesi |
+|---|---|---|
+| `data_audit.ipynb` | analisi dei dati prima dell'addestramento | cap. 4 |
+| `train_baseline.ipynb` | addestramento del baseline (Colab), soglia 0,75, export ONNX + calibrazione | cap. 4 |
+| `quantize_baseline.ipynb` | quantizzazione int8 con ONNX Runtime, float vs int8 sul test set | 4.2, 5.2 |
+| `board_analysis.ipynb` | analisi dei log della scheda. **Congelato**: e' la prova dei numeri gia' scritti | 5.3-5.6 |
+| `train_shadow.ipynb` | addestramento con ombre (Colab); `EXPERIMENT` = `shadow`, `noise`, `shadow_blank`, `pipeline` | 5.8 |
+
+## Script (dalla cartella `scripts/`)
+| File | Cosa fa |
 |---|---|
-| `config.py` | percorsi, modello int8, soglia 0,75, nomi dei log dei test camera |
-| `logs.py` | lettura dei log della scheda (FRM, LBL, RAW, INP, benchmark) e delle 500 immagini di `mnist_test.h` |
-| `network.py` | rete int8 sul PC, esecuzione di riferimento (= CPU della scheda) |
-| `preprocess.py` | pre-processing modo 1 del firmware in Python (verificato in B1) |
-| `shadows.py` | ombre sintetiche per il test (non usarlo per l'addestramento) |
+| `compile_npu.bat [baseline\|shadow_trained]` | compila un modello per la NPU (ST Edge AI Core 4.0 locale) -> `models/<nome>/npu/` |
+| `install_model.bat [baseline\|shadow_trained]` | copia il modello compilato in `../Model/`; poi build in CubeIDE e `flash.ps1 -Weights` |
+| `run_cpu_validation.bat`, `run_cpu_timing.bat` | il baseline sulla sola CPU, senza NPU (progetto ST CM55_Validation) -> `results/cpu_vs_npu/` |
+| `stress_test.py [--model ...]` | stress test con ombre sintetiche -> `results/shadow_stress_test/` |
+| `compare_stress_test.py shadow_trained` | figura baseline vs shadow-trained nello stress test -> `results/shadow_training/` |
+| `board_test.py <log>` | sessione camera: risposte della scheda + stessi frame al PC con entrambi i modelli |
+| `digit_stats.py` | numeri della §5.8 (frame persi, luminosita', dimensioni delle cifre) |
+| `camera_figures.py` | figure 5.4 e 5.6 della tesi (test camera) -> `../../thesis/figures/` |
 
-## Esperimenti (piano del 10/12/2026)
-- **A** - cosa costa e cosa compra la NPU: A1 CPU vs NPU (fatto), A2 stima dell'energia, A3 misura dell'energia.
-- **B** - l'anello debole: B1 stress test delle ombre (fatto), B2 rumore gaussiano, B3 ombre nell'addestramento,
-  B4 addestramento dell'ultimo layer sulla scheda.
-Ogni modello nuovo si misura con: test set MNIST (PC), 500 immagini (scheda), B1 (PC), test camera (scheda).
+`scripts/lib/`: `config.py` (percorsi, soglia, log), `logs.py` (lettura dei log), `network.py` (rete int8 sul PC,
+esecuzione di riferimento = CPU della scheda), `preprocess.py` (pre-processing del firmware in Python),
+`shadows.py` (ombre per il TEST), `camera_sim.py` (finta camera e ombre per l'ADDESTRAMENTO), `quantize.py`.
+
+## Risultati
+| Cartella | Esperimento | Piano | Tesi |
+|---|---|---|---|
+| `results/cpu_vs_npu/` | stessa rete sulla CPU invece che sulla NPU | A1 | 5.3, 5.4 |
+| `results/shadow_stress_test/` | quanto deve essere scura un'ombra perche' il sistema sbagli | B1 | 5.7 |
+| `results/shadow_training/` | addestramento con ombre, prova sulla scheda | B3 | 5.8 |
+
+Piano del 10/12/2026 ancora da fare: A2 stima dell'energia, A3 misura dell'energia, B2 rumore gaussiano,
+B4 addestramento dell'ultimo strato sulla scheda.
 
 ## Catena del modello
 | Passo | Strumento | Input -> Output |
 |---|---|---|
-| 1. Addestramento | Colab, `train_mnist_cnn_2026-12.ipynb` | MNIST -> `model_2026-12_adjusted/` |
-| 2. Quantizzazione int8 per canale | ONNX Runtime, `post_training_quantization.ipynb` | ONNX float -> ONNX int8 (QDQ) |
-| 3. Compilazione per la NPU | ST Edge AI Core 4.0 locale, `stedgeai/generate_model.bat` | ONNX int8 -> `stedgeai/out/` |
-| 4. Integrazione | copia manuale | `stedgeai/out/*` -> `../Model/` |
+| 1. Addestramento | Colab, `notebooks/train_baseline.ipynb` | MNIST -> `models/baseline/` |
+| 2. Quantizzazione int8 per canale | ONNX Runtime, `notebooks/quantize_baseline.ipynb` | ONNX float -> ONNX int8 (QDQ) |
+| 3. Compilazione per la NPU | ST Edge AI Core 4.0 locale, `scripts/compile_npu.bat` | ONNX int8 -> `models/baseline/npu/` |
+| 4. Integrazione | `scripts/install_model.bat` | `models/baseline/npu/` -> `../Model/`, poi build e `flash.ps1 -Weights` |
 
 La compilazione e' locale perche' il runtime NPU nel progetto (`Middlewares/stedgeai-lib`) e' la versione 4.0 e il
-codice generato deve corrispondere. `stedgeai/ws/` e `A1_cpu/ws/` sono cartelle temporanee, escluse da git.
+codice generato deve corrispondere. `scripts/ws/` e' una cartella temporanea degli strumenti ST, esclusa da git.
 
 ## Augmentation
 | | rotazione | shear | traslazione | zoom |
