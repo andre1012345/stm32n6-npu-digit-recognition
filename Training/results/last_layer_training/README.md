@@ -62,3 +62,30 @@ Una sola sessione, stessa luce e distanza, in tre fasi:
 Criteri, fissati ora: si riportano cifre riconosciute, frame sbagliati e foglio bianco, prima e dopo, per ciascuna luce,
 e MNIST prima e dopo. Atteso dalla simulazione: meno risposte sbagliate con l'ombra, 0 e 1 recuperati, il foglio bianco
 con l'ombra a rischio di essere letto "1", MNIST in calo di poche immagini.
+
+## Controllo del punto di partenza sulla scheda (15/12, prima di qualsiasi addestramento)
+Firmware con feature_extractor (64 int8 sulla NPU, scala 0,05525, zp -128) e ultimo layer float sulla CPU con i pesi del baseline.
+`BEN,491,500,18,0`: 491/500 corrette, 18 sotto soglia, 0 aggiornamenti.
+Atteso dal PC (stesso modello tagliato, uscita quantizzata come sulla NPU, ultimo layer float): 492/500, 18 sotto soglia;
+il modello tagliato dà le stesse cifre della rete int8 intera su 500/500.
+La differenza di un'immagine viene con ogni probabilità dagli arrotondamenti dei kernel della NPU sulle 64 feature
+(Sezione 5.3: la NPU differisce dal riferimento di pochi passi): nella rete intera erano assorbiti dall'uscita int8.
+Non blocca la prova; l'immagine non è identificabile perché il benchmark stampa solo il totale.
+
+## Estensione del protocollo: fase 4 (aggiunta il 15/12 alle 19:25, PRIMA della fase 2 e senza aver visto risultati con l'ombra)
+Domanda: l'adattamento vale solo per l'ombra usata nella fase 2, o anche per un'ombra diversa?
+Fase 3 termina con `b` (benchmark MNIST con i pesi adattati), poi:
+4a. pesi adattati, lampada in una posizione DIVERSA (ombra su un'altra parte del riquadro), ferma: set B + foglio bianco;
+4b. tasto `r` (pesi del baseline), stessa ombra della 4a: set B + foglio bianco.
+Criterio: si confrontano 4a e 4b (stessa ombra, stessi fogli) come le fasi 1 e 3. Risultato riportato come esplorativo
+(una sola ombra nuova, un solo scrittore).
+
+## Sessione del 15/12 (log in Doc/logs)
+- `2026-12-15_B4_0_startcheck.log`: controllo del punto di partenza (`BEN,491,500,18,0`).
+- `discarded/2026-12-15_B4_session_1_aborted.log`: fase 1a interrotta (tasto 6 premuto due volte, 0 e 9 non mostrati).
+- `discarded/2026-12-15_B4_session_2_handheld.log`: fase 1a con i fogli tenuti in mano da metà sessione (geometria non fissa).
+- `2026-12-15_B4_session_3.log`: PROVA PILOTA, non la prova del protocollo. Fogli fissati alla scatola (aperta con
+  start_log.bat); fatta solo la fase 1 (nessun aggiornamento): luce del soffitto 10/10 cifre; con l'ombra si perdono
+  l'1 e il 9, il 4 e' al limite. Problemi: B6 mostrato due volte, foglio bianco con l'ombra senza `x` prima del cambio
+  di foglio. Interrotta dall'autore alle 19:39; la prova completa (fasi 1-4) si rifa' in una nuova sessione.
+- `discarded/2026-12-15_183302.log`: log di prova di PuTTY, prima di impostare il nome.
