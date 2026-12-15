@@ -91,5 +91,11 @@ ax.set_yticks(yy, [s[0] for s in spec]); ax.set_xlim(0, 1.02); ax.set_ylim(-0.9,
 ax.set_xticks([0, .2, .4, .6, .8, 1.0])
 ax.set_xlabel('Top probability of the network, per frame')
 ax.set_title('Under shadow, most wrong answers pass the threshold', loc='left', pad=26)
+from matplotlib.lines import Line2D
+ax.legend(handles=[Line2D([], [], marker='o', ls='', color=BLUE, ms=4, label='most likely digit correct'),
+                   Line2D([], [], marker='o', ls='', color=VERM, ms=4, label='most likely digit wrong'),
+                   Line2D([], [], marker='o', ls='', color=GREY, ms=4, label='blank sheet, uniform light'),
+                   Line2D([], [], marker='|', ls='', color='black', ms=9, mew=1.2, label='median')],
+          loc='upper center', bbox_to_anchor=(0.42, -0.22), ncol=2, frameon=False, fontsize=8)
 fig.savefig(OUT / 'camera_confidence.png'); plt.close(fig)
 print('written to', OUT)

@@ -106,14 +106,14 @@ def step4_figure_and_summary(rows):
     lab = {0: 'sharp border', 2: 'border 2 px', 4: 'border 4 px'}
     fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.6), sharex=True)
     for ax, set_, key, title in [(axes[0], 'blank', 'answered', 'Blank sheet: answered as a digit'),
-                                 (axes[1], 'digit', 'correct', 'Digits: recognised')]:
+                                 (axes[1], 'digit', 'correct', 'Digit frames: answered correctly')]:
         for w in WIDTHS:
             ax.plot(CONTRASTS, [share(rows, set_, w, c, key) for c in CONTRASTS],
                     marker='o', ms=3, lw=1.4, color=col[w], label=lab[w])
         ax.axvspan(0.55, 0.62, color='#D55E00', alpha=0.15, lw=0)
         ax.text(0.585, 103, 'real\nshadow', ha='center', va='bottom', fontsize=8, color='#B34D00')
         ax.set_title(title, loc='left', pad=22)
-        ax.set_ylim(-3, 103); ax.set_xlim(-0.02, 0.72); ax.set_xlabel('Shadow contrast')
+        ax.set_ylim(-3, 103); ax.set_xlim(-0.02, 0.72); ax.set_xlabel('Shadow contrast\n(fraction of light removed)')
     axes[0].set_ylabel('Share of images (%)')
     axes[1].legend(frameon=False, loc='lower left')
     fig.savefig(OUT / f'stress_curves{TAG}.png')
