@@ -45,14 +45,20 @@ fig, ax = plt.subplots(figsize=(W - 1.0, 2.1))
 y = np.arange(len(conds))[::-1]
 for yi, (n, ok, ab, wr, ba, bn) in zip(y, out):
     left = 0
-    for v, c, tc in [(ok, BLUE, 'white'), (ab, GREY, 'black'), (wr, VERM, 'white')]:
+    small = []                                     # segments too thin to hold their label
+    for v, c, tc, name in [(ok, BLUE, 'white', 'correct'), (ab, GREY, 'black', 'abstained'), (wr, VERM, 'white', 'wrong')]:
         pct = 100 * v / n
         ax.barh(yi, pct, left=left, color=c, height=0.62, edgecolor='white', linewidth=0.6)
         if pct >= 8:
             ax.text(left + pct / 2, yi, f'{pct:.0f}%' if pct < 99.5 else f'{pct:.1f}%',
                     ha='center', va='center', color=tc, fontsize=8)
+        elif v > 0:
+            small.append(f'{pct:.1f}% {name}')
         left += pct
+    if small:
+        ax.text(100, yi + 0.33, ', '.join(small), ha='right', va='bottom', fontsize=7, color='#555555')
     ax.text(103, yi, f'{ba}/{bn}', ha='left', va='center', fontsize=9)
+ax.plot([101.5, 101.5], [-0.5, 2.5], color='#BBBBBB', lw=0.8, clip_on=False)   # separates the blank-sheet column
 ax.text(103, y[0] + 0.45, 'Blank sheet\nanswered', ha='left', va='bottom', fontsize=8, color='#555555')
 ax.set_yticks(y, [f'{c}\n({o[0]:,} frames)' for c, o in zip(conds, out)])
 ax.set_xlim(0, 100); ax.set_ylim(-0.5, 2.5); ax.set_xlabel('Share of digit frames (%)')

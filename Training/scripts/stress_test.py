@@ -105,14 +105,15 @@ def step4_figure_and_summary(rows):
     col = {0: '#14213D', 2: '#3B6FB6', 4: '#9DB7DD'}
     lab = {0: 'sharp border', 2: 'border 2 px', 4: 'border 4 px'}
     fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.6), sharex=True)
-    for ax, set_, key, title in [(axes[0], 'blank', 'answered', 'Blank sheet: answered as a digit'),
-                                 (axes[1], 'digit', 'correct', 'Digit frames: answered correctly')]:
+    for ax, set_, key, title, cue in [(axes[0], 'blank', 'answered', 'Blank sheet: answered as a digit', '\u2191 worse'),
+                                      (axes[1], 'digit', 'correct', 'Digit frames: answered correctly', '\u2191 better')]:
         for w in WIDTHS:
             ax.plot(CONTRASTS, [share(rows, set_, w, c, key) for c in CONTRASTS],
                     marker='o', ms=3, lw=1.4, color=col[w], label=lab[w])
         ax.axvspan(0.55, 0.62, color='#D55E00', alpha=0.15, lw=0)
         ax.text(0.585, 103, 'real\nshadow', ha='center', va='bottom', fontsize=8, color='#B34D00')
         ax.set_title(title, loc='left', pad=22)
+        ax.text(0.0, 1.0, cue, transform=ax.transAxes, ha='left', va='bottom', fontsize=8, color='#555555')
         ax.set_ylim(-3, 103); ax.set_xlim(-0.02, 0.72); ax.set_xlabel('Shadow contrast\n(fraction of light removed)')
     axes[0].set_ylabel('Share of images (%)')
     axes[1].legend(frameon=False, loc='lower left')
@@ -127,11 +128,15 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--model', type=Path, default=None, help='int8 ONNX model to test (default: baseline model)')
     ap.add_argument('--tag', default='', help='suffix of the output files')
+    ap.add_argument('--figure-only', action='store_true', help='redraw the figure from the saved CSV, without recomputing')
     args = ap.parse_args()
     if args.model is not None:
         MODEL, TAG = args.model.resolve(), '_' + (args.tag or args.model.parent.name)
     t0 = time.time()
     print('model:', MODEL)
+    if args.figure_only:
+        rows = list(csv.DictReader(open(OUT / f'results_stress{TAG}.csv')))
+        step4_figure_and_summary(rows); sys.exit(0)
     if not TAG:
         step1_check_port()
     rows = step2_stress()
