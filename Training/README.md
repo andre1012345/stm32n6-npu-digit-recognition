@@ -2,7 +2,7 @@
 
 ```
 Training/
-├── models/          i modelli: baseline/ e shadow_trained/ (ognuno con npu/ = codice compilato per la NPU)
+├── models/          i modelli: baseline/, shadow_trained/, feature_extractor/ (ognuno con npu/ = codice compilato per la NPU)
 ├── notebooks/       addestramento, quantizzazione, analisi (Jupyter / Colab)
 ├── scripts/         script Python e .bat; lib/ = codice comune; st_config/ = file di configurazione ST
 ├── results/         un README.md per esperimento, con csv, figure e log
@@ -14,6 +14,7 @@ Training/
 |---|---|---|---|
 | **baseline** | la rete addestrata su MNIST; e' quella in `../Model/` (firmware) | `models/baseline/` | cap. 4, §5.2-5.7 |
 | **shadow-trained** | stessa rete, addestrata su immagini con ombre sintetiche | `models/shadow_trained/` | §5.8 |
+| feature_extractor | il baseline senza l'ultimo strato (per la NPU) + `last_layer.h` (ultimo strato per la CPU, addestrabile sulla scheda) | `models/feature_extractor/` | B4 |
 
 ## Notebook
 | File | Cosa fa | Tesi |
@@ -27,14 +28,16 @@ Training/
 ## Script (dalla cartella `scripts/`)
 | File | Cosa fa |
 |---|---|
-| `compile_npu.bat [baseline\|shadow_trained]` | compila un modello per la NPU (ST Edge AI Core 4.0 locale) -> `models/<nome>/npu/` |
-| `install_model.bat [baseline\|shadow_trained]` | copia il modello compilato in `../Model/`; poi build in CubeIDE e `flash.ps1 -Weights` |
+| `compile_npu.bat [baseline\|shadow_trained\|feature_extractor]` | compila un modello per la NPU (ST Edge AI Core 4.0 locale) -> `models/<nome>/npu/` |
+| `install_model.bat [baseline\|shadow_trained\|feature_extractor]` | copia il modello compilato in `../Model/`; poi build in CubeIDE e `flash.ps1 -Weights` |
 | `run_cpu_validation.bat`, `run_cpu_timing.bat` | il baseline sulla sola CPU, senza NPU (progetto ST CM55_Validation) -> `results/cpu_vs_npu/` |
 | `stress_test.py [--model ...]` | stress test con ombre sintetiche -> `results/shadow_stress_test/` |
 | `compare_stress_test.py shadow_trained` | figura baseline vs shadow-trained nello stress test -> `results/shadow_training/` |
 | `board_test.py <log>` | sessione camera: risposte della scheda + stessi frame al PC con entrambi i modelli |
 | `digit_stats.py` | numeri della §5.8 (frame persi, luminosita', dimensioni delle cifre) |
 | `camera_figures.py` | figure 5.4 e 5.6 della tesi (test camera) -> `../../thesis/figures/` |
+| `make_feature_extractor.py` | divide il baseline: parte per la NPU + ultimo strato per la CPU -> `models/feature_extractor/` |
+| `last_layer_sim.py` | simulazione al PC dell'addestramento dell'ultimo strato sulla scheda -> `results/last_layer_training/` |
 
 `scripts/lib/`: `config.py` (percorsi, soglia, log), `logs.py` (lettura dei log), `network.py` (rete int8 sul PC,
 esecuzione di riferimento = CPU della scheda), `preprocess.py` (pre-processing del firmware in Python),
@@ -46,9 +49,10 @@ esecuzione di riferimento = CPU della scheda), `preprocess.py` (pre-processing d
 | `results/cpu_vs_npu/` | stessa rete sulla CPU invece che sulla NPU | A1 | 5.3, 5.4 |
 | `results/shadow_stress_test/` | quanto deve essere scura un'ombra perche' il sistema sbagli | B1 | 5.7 |
 | `results/shadow_training/` | addestramento con ombre, prova sulla scheda | B3 | 5.8 |
+| `results/last_layer_training/` | addestrare sulla scheda solo l'ultimo strato (per ora: simulazione al PC) | B4 | da scrivere |
 
 Piano del 10/12/2026 ancora da fare: A2 stima dell'energia, A3 misura dell'energia, B2 rumore gaussiano,
-B4 addestramento dell'ultimo strato sulla scheda.
+B4 sulla scheda (la simulazione al PC e' fatta).
 
 ## Catena del modello
 | Passo | Strumento | Input -> Output |

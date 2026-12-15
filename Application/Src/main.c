@@ -44,6 +44,19 @@
    the preprocessed network input (right) as ASCII art. 0 = disabled. */
 #define DEBUG_DUMP_MS 2000
 
+/* LAST_LAYER_ON_CPU (training the last layer on the board): set automatically by the model installed in Model/.
+   - baseline model (10 outputs): the whole network runs on the NPU (0);
+   - feature_extractor model (64 outputs): the NPU computes the 64 values that enter the last layer, and the CPU
+     computes the last layer in float (last_layer.h), which can be trained on the board with the keys t, r, b (1).
+   To switch: Training/scripts/install_model.bat baseline | feature_extractor, then rebuild. */
+#define LAST_LAYER_ON_CPU (STAI_NETWORK_OUT_1_SIZE == 64)
+#if !LAST_LAYER_ON_CPU && STAI_NETWORK_OUT_1_SIZE != 10
+#error "Model/ holds an unexpected network: install baseline or feature_extractor"
+#endif
+#if LAST_LAYER_ON_CPU && TEST_MODE == 2
+#error "TEST_MODE 2 needs the baseline model; with feature_extractor use the key b for the MNIST benchmark"
+#endif
+
 /* PREPROC_MODE: 0 = original global midpoint threshold,
                  1 = local background subtraction (vignetting-robust) */
 #define PREPROC_MODE          1
@@ -55,7 +68,7 @@
 /* Copy of the preprocessed network input (0..255) for the debug dump: the real
    input buffer is reused by the NPU as activation memory during inference. */
 static uint8_t net_in_dbg[STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT];
-#if TEST_MODE == 2
+#if TEST_MODE == 2 || LAST_LAYER_ON_CPU
 #include "mnist_test.h"
 #endif
 
@@ -64,6 +77,58 @@ CLASSES_TABLE;
 /* Confidence threshold: the system answers only if the top probability reaches it (chosen on the
    validation set, Training/notebooks/train_baseline.ipynb section 7); otherwise it abstains. */
 #define ACCEPT_THRESHOLD 0.75f
+
+#if LAST_LAYER_ON_CPU
+/* Last layer on the CPU. Parameters fixed before the test on the board (Training/results/last_layer_training/README.md). */
+#include "last_layer.h"
+#define LL_LR    0.003f   /* step of gradient descent */
+#define LL_CAP   3        /* at most 3 updates per sheet (a sheet = the frames after one label key) */
+#define LL_SKIP  6        /* the first 6 frames after a label key are not used (sheet still moving), as in the analysis */
+static float ll_w[LL_IN][LL_OUT], ll_b[LL_OUT];   /* current weights, start = baseline */
+static float ll_f[LL_IN];                         /* the 64 values of the last frame */
+static float ll_p[LL_OUT];                        /* probabilities of the last frame, in digit order */
+static uint32_t ll_updates = 0;                   /* updates since the last reset */
+
+static void LL_Reset(void)
+{
+  memcpy(ll_w, LL_W0, sizeof(ll_w));
+  memcpy(ll_b, LL_B0, sizeof(ll_b));
+  ll_updates = 0;
+}
+
+/* q = the 64 int8 values computed by the NPU -> ll_f (dequantised) and ll_p (softmax) */
+static void LL_Forward(const int8_t *q)
+{
+  float mx = -1e30f, s = 0.0f;
+  for (int i = 0; i < LL_IN; i++)
+    ll_f[i] = (float)((int)q[i] - LL_FEAT_ZP) * LL_FEAT_SCALE;
+  for (int j = 0; j < LL_OUT; j++)
+  {
+    float z = ll_b[j];
+    for (int i = 0; i < LL_IN; i++)
+      z += ll_f[i] * ll_w[i][j];
+    ll_p[j] = z;
+    if (z > mx) mx = z;
+  }
+  for (int j = 0; j < LL_OUT; j++) { ll_p[j] = expf(ll_p[j] - mx); s += ll_p[j]; }
+  for (int j = 0; j < LL_OUT; j++) ll_p[j] /= s;
+}
+
+/* One step of gradient descent on the cross-entropy, on the frame of the last LL_Forward.
+   y = digit 0-9, or -1 for the blank sheet (target: uniform distribution, i.e. no digit). */
+static void LL_Update(int y)
+{
+  float g[LL_OUT];
+  for (int j = 0; j < LL_OUT; j++)
+    g[j] = (y < 0) ? ll_p[j] - 1.0f / LL_OUT : ll_p[j] - (j == y ? 1.0f : 0.0f);
+  for (int i = 0; i < LL_IN; i++)
+    for (int j = 0; j < LL_OUT; j++)
+      ll_w[i][j] -= LL_LR * ll_f[i] * g[j];
+  for (int j = 0; j < LL_OUT; j++)
+    ll_b[j] -= LL_LR * g[j];
+  ll_updates++;
+}
+#endif
 
 #define LCD_FG_WIDTH  SCREEN_WIDTH
 #define LCD_FG_HEIGHT SCREEN_HEIGHT
@@ -394,6 +459,36 @@ static void Benchmark_Run(stai_ptr nn_out[], int nout, int32_t nn_out_len[])
 }
 #endif
 
+#if LAST_LAYER_ON_CPU
+/* Key b: the 500 MNIST benchmark images (fed directly, as in training) through the NPU and the CURRENT last layer.
+   Prints BEN,correct,images,below_threshold,updates (measures how much MNIST is forgotten after training). */
+static void LL_Benchmark(stai_ptr nn_out[], int nout, int32_t nn_out_len[])
+{
+  const int npx = STAI_NETWORK_IN_1_WIDTH * STAI_NETWORK_IN_1_HEIGHT;
+  int correct = 0, low = 0;
+  for (int k = 0; k < MNIST_TEST_N; k++)
+  {
+    const uint8_t *img = mnist_test_img[k];
+    int8_t *dst = (int8_t *)nn_in;
+    for (int i = 0; i < npx; i++)
+      dst[3*i] = dst[3*i+1] = dst[3*i+2] = (int8_t)((int)img[i] - 128);
+    SCB_CleanInvalidateDCache_by_Addr(nn_in, STAI_NETWORK_IN_1_SIZE_BYTES);
+    int ret = stai_network_run(network_context, STAI_MODE_SYNC);
+    assert(ret == 0);
+    (void)ret;
+    for (int i = 0; i < nout; i++)
+      SCB_InvalidateDCache_by_Addr(nn_out[i], nn_out_len[i]);
+    LL_Forward((const int8_t *)nn_out[0]);
+    int best = 0;
+    for (int j = 1; j < LL_OUT; j++)
+      if (ll_p[j] > ll_p[best]) best = j;
+    if (best == mnist_test_lbl[k]) correct++;
+    if (ll_p[best] < ACCEPT_THRESHOLD) low++;
+  }
+  printf("BEN,%d,%d,%d,%lu\r\n", correct, MNIST_TEST_N, low, (unsigned long)ll_updates);
+}
+#endif
+
 int main(void)
 {
   Hardware_init();
@@ -409,6 +504,9 @@ int main(void)
     uint32_t nn_in_len = 0;
     NeuralNetwork_init(&nn_in_len, nn_out, &number_output, nn_out_len);
   }
+#if LAST_LAYER_ON_CPU
+  LL_Reset();
+#endif
 
   /* Warn if NOR flash is blank — weights at 0xFFFFFFFF produce NaN inference */
   if (*(volatile uint32_t *)0x71000004UL == 0xFFFFFFFFUL)
@@ -509,7 +607,16 @@ int main(void)
   int dump_on = 1;
   float fps = 0.0f;
   uint32_t fps_t0 = HAL_GetTick();
+#if LAST_LAYER_ON_CPU
+  /* Keys: t = training on/off (starts off), r = last layer back to the baseline weights, b = MNIST benchmark.
+     Log: UPD,frame,label,pred,conf,updates_on_this_sheet,updates_since_reset   for every update. */
+  int ll_train = 0;
+  uint32_t ll_sheet_frames = 0, ll_sheet_updates = 0;
+  printf("LOG,0,threshold=%.2f,dump=%d,last_layer_on_cpu=1,lr=%.4f,cap=%d,skip=%d\r\n",
+         ACCEPT_THRESHOLD, dump_on, LL_LR, LL_CAP, LL_SKIP);
+#else
   printf("LOG,0,threshold=%.2f,dump=%d\r\n", ACCEPT_THRESHOLD, dump_on);
+#endif
   while (1)
   {
     frame_id++;
@@ -525,10 +632,31 @@ int main(void)
         dump_on = !dump_on;
         printf("LOG,%lu,dump=%d\r\n", (unsigned long)frame_id, dump_on);
       }
+#if LAST_LAYER_ON_CPU
+      else if (key == 't')
+      {
+        ll_train = !ll_train;
+        printf("LOG,%lu,train=%d\r\n", (unsigned long)frame_id, ll_train);
+      }
+      else if (key == 'r')
+      {
+        LL_Reset();
+        printf("LOG,%lu,reset\r\n", (unsigned long)frame_id);
+      }
+      else if (key == 'b')
+      {
+        printf("LOG,%lu,benchmark\r\n", (unsigned long)frame_id);
+        LL_Benchmark(nn_out, (int)number_output, nn_out_len);
+      }
+#endif
       else if (key > ' ' && key < 127)
       {
         last_label = (char)key;
         printf("LBL,%lu,%c\r\n", (unsigned long)frame_id, last_label);
+#if LAST_LAYER_ON_CPU
+        ll_sheet_frames = 0;
+        ll_sheet_updates = 0;
+#endif
       }
     }
 
@@ -586,12 +714,19 @@ int main(void)
     for (int i = 0; i < (int)number_output; i++)
       SCB_InvalidateDCache_by_Addr(nn_out[i], nn_out_len[i]);
 
+#if LAST_LAYER_ON_CPU
+    /* Last layer on the CPU: 64 int8 values -> 10 probabilities (ll_p keeps the digit order; nn_out_float is
+       sorted in place by Network_Postprocess) */
+    LL_Forward((const int8_t *)nn_out[0]);
+    memcpy(nn_out_float, ll_p, sizeof(nn_out_float));
+#else
     /* Dequantise int8 output → float probabilities (scale=1/255, zp=-128, from the model) */
     {
       const int8_t *raw_out = (const int8_t *)nn_out[0];
       for (int i = 0; i < NB_CLASSES; i++)
         nn_out_float[i] = ((int)raw_out[i] + 128) * (1.0f / 255.0f);
     }
+#endif
 
     /* --- [4] POSTPROCESS + DISPLAY ----------------------------------------- */
     Network_Postprocess();
@@ -608,6 +743,25 @@ int main(void)
     printf("FRM,%lu,%d,%.3f,%d,%lu\r\n",
            (unsigned long)frame_id, nn_ranking[0], nn_top1_output_class_proba,
            nn_top1_output_class_proba >= ACCEPT_THRESHOLD, (unsigned long)npu_us);
+#if LAST_LAYER_ON_CPU
+    /* Training on the label typed by the tester, only when the network is wrong (protocol: on_error):
+       digit 0-9 -> update if the answer is another digit or no answer; w (blank sheet) -> update if it answers.
+       x (pause) and other keys -> no update. */
+    ll_sheet_frames++;
+    if (ll_train && ll_sheet_frames > LL_SKIP && ll_sheet_updates < LL_CAP)
+    {
+      int y = (last_label >= '0' && last_label <= '9') ? last_label - '0' : (last_label == 'w' ? -1 : -2);
+      int answered = nn_top1_output_class_proba >= ACCEPT_THRESHOLD;
+      int wrong = (y >= 0) ? (nn_ranking[0] != y || !answered) : answered;
+      if (y >= -1 && wrong)
+      {
+        LL_Update(y);
+        ll_sheet_updates++;
+        printf("UPD,%lu,%c,%d,%.3f,%lu,%lu\r\n", (unsigned long)frame_id, last_label, nn_ranking[0],
+               nn_top1_output_class_proba, (unsigned long)ll_sheet_updates, (unsigned long)ll_updates);
+      }
+    }
+#endif
     uint32_t cy7 = Cycles_Now();
 
 #if DEBUG_DUMP_MS

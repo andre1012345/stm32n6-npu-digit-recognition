@@ -2,7 +2,7 @@
 REM ==========================================================================
 REM  Compiles a model for the NPU with the LOCAL ST Edge AI Core 4.0
 REM  (same version as Middlewares/stedgeai-lib, so the generated code matches the runtime).
-REM  Usage:  compile_npu.bat [baseline ^| shadow_trained]        (default: baseline)
+REM  Usage:  compile_npu.bat [baseline ^| shadow_trained ^| feature_extractor]   (default: baseline)
 REM  Input:  ..\models\<name>\ (the int8 ONNX model)
 REM  Output: ..\models\<name>\npu\   and the log ..\models\<name>\npu\generate_log.txt
 REM  Options: st_config\neuralart.json (the ones the ST Developer Cloud used), memory pool st_config\stm32n6.mpool
