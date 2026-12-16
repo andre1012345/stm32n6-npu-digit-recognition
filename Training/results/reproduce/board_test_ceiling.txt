@@ -1,0 +1,40 @@
+log 2026-12-11_B3_2_ceiling.log | interval of "1" cut to the median length of the others
+[board] shadow-trained model on the NPU, all frames
+   0: 145/145 correct,   0 abstained,   0 wrong
+   1: 119/151 correct,  32 abstained,   0 wrong
+   2: 197/197 correct,   0 abstained,   0 wrong
+   3: 161/161 correct,   0 abstained,   0 wrong
+   4: 122/122 correct,   0 abstained,   0 wrong
+   5: 151/151 correct,   0 abstained,   0 wrong
+   6: 157/157 correct,   0 abstained,   0 wrong
+   7:   0/138 correct, 138 abstained,   0 wrong
+   8: 182/182 correct,   0 abstained,   0 wrong
+   9: 147/147 correct,   0 abstained,   0 wrong
+   digits recognised 9/10 | frames 1551: correct 1381, abstained 170, wrong 0
+   blank sheet answered 0/139
+[PC, 65 dumped frames] shadow-trained
+   0:   5/  5 correct,   0 abstained,   0 wrong
+   1:   4/  6 correct,   2 abstained,   0 wrong
+   2:   8/  8 correct,   0 abstained,   0 wrong
+   3:   6/  6 correct,   0 abstained,   0 wrong
+   4:   5/  5 correct,   0 abstained,   0 wrong
+   5:   6/  6 correct,   0 abstained,   0 wrong
+   6:   6/  6 correct,   0 abstained,   0 wrong
+   7:   0/  5 correct,   5 abstained,   0 wrong
+   8:   7/  7 correct,   0 abstained,   0 wrong
+   9:   6/  6 correct,   0 abstained,   0 wrong
+   digits recognised 9/10 | frames 60: correct 53, abstained 7, wrong 0
+   blank sheet answered 0/5
+[PC, 65 dumped frames] baseline
+   0:   0/  5 correct,   5 abstained,   0 wrong
+   1:   0/  6 correct,   6 abstained,   0 wrong
+   2:   8/  8 correct,   0 abstained,   0 wrong
+   3:   6/  6 correct,   0 abstained,   0 wrong
+   4:   5/  5 correct,   0 abstained,   0 wrong
+   5:   6/  6 correct,   0 abstained,   0 wrong
+   6:   6/  6 correct,   0 abstained,   0 wrong
+   7:   3/  5 correct,   2 abstained,   0 wrong
+   8:   7/  7 correct,   0 abstained,   0 wrong
+   9:   6/  6 correct,   0 abstained,   0 wrong
+   digits recognised 8/10 | frames 60: correct 47, abstained 13, wrong 0
+   blank sheet answered 0/5

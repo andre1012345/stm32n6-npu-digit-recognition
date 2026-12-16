@@ -2,7 +2,7 @@
   ******************************************************************************
   * @file    network.h
   * @author  STEdgeAI
-  * @date    2026-11-30 22:05:11
+  * @date    2026-12-15 17:03:59
   * @brief   Minimal description of the generated c-implemention of the network
   ******************************************************************************
   * @attention
@@ -20,7 +20,7 @@
 
 /******************************************************************************/
 #define LL_ATON_NETWORK_C_MODEL_NAME        "network"
-#define LL_ATON_NETWORK_ORIGIN_MODEL_NAME   "mnist_cnn_32x32_int8"
+#define LL_ATON_NETWORK_ORIGIN_MODEL_NAME   "model_int8"
 
 /************************** USER ALLOCATED IOs ********************************/
 // No user allocated inputs
@@ -34,8 +34,8 @@
 
 /************************** OUTPUTS *******************************************/
 #define LL_ATON_NETWORK_OUT_NUM        (1)    // Total number of output buffers
-// Output buffer 1 -- Quantize_25_out_0
+// Output buffer 1 -- Quantize_19_out_0
 #define LL_ATON_NETWORK_OUT_1_ALIGNMENT   (32)
-#define LL_ATON_NETWORK_OUT_1_SIZE_BYTES  (10)
+#define LL_ATON_NETWORK_OUT_1_SIZE_BYTES  (64)
 
 #endif /* LL_ATON_NETWORK_H */

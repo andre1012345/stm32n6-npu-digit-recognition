@@ -1,0 +1,1 @@
+saved <root>/03_STM32N6570-DK/Training/results/shadow_training/compare_baseline_vs_shadow_trained.png

@@ -26,6 +26,9 @@ Training/
 | `train_shadow.ipynb` | addestramento con ombre (Colab); `EXPERIMENT` = `shadow`, `noise`, `shadow_blank`, `pipeline` | 5.8 |
 
 ## Script (dalla cartella `scripts/`)
+
+**Tutto in un comando:** `python reproduce.py` rigenera tutti i numeri e le figure della tesi e dice se qualcosa e' cambiato (`--full` ricalcola anche lo stress test).
+
 | File | Cosa fa |
 |---|---|
 | `compile_npu.bat [baseline\|shadow_trained\|feature_extractor]` | compila un modello per la NPU (ST Edge AI Core 4.0 locale) -> `models/<nome>/npu/` |
@@ -34,8 +37,12 @@ Training/
 | `stress_test.py [--model ...]` | stress test con ombre sintetiche -> `results/shadow_stress_test/` |
 | `compare_stress_test.py shadow_trained` | figura baseline vs shadow-trained nello stress test -> `results/shadow_training/` |
 | `board_test.py <log>` | sessione camera: risposte della scheda + stessi frame al PC con entrambi i modelli |
-| `digit_stats.py` | numeri della §5.8 (frame persi, luminosita', dimensioni delle cifre) |
-| `camera_figures.py` | figure 5.4 e 5.6 della tesi (test camera) -> `../../thesis/figures/` |
+| `digit_stats.py` | numeri della §7.2 (frame persi, luminosita', dimensioni delle cifre) |
+| `camera_figures.py` | figure 6.3 e 6.5 della tesi (test camera) -> `../../thesis/figures/` |
+| `preprocess_steps.py` | figura 4.9 (i passaggi del pre-processing su due frame reali) -> `../../thesis/figures/` |
+| `thesis_statistics.py` | intervalli e test di tutti i confronti della tesi, con autoverifica -> `results/thesis_statistics.md` |
+| `b4_board_results.py` | risultati del training dell'ultimo strato sulla scheda (§7.3) -> `results/last_layer_training/board_results.*` e figura 7.3 |
+| `log_quickcheck.py <log>` | controllo veloce di un log durante una prova (conteggi per foglio, UPD, BEN); non per i numeri della tesi |
 | `make_feature_extractor.py` | divide il baseline: parte per la NPU + ultimo strato per la CPU -> `models/feature_extractor/` |
 | `last_layer_sim.py` | simulazione al PC dell'addestramento dell'ultimo strato sulla scheda -> `results/last_layer_training/` |
 

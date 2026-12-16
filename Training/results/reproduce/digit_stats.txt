@@ -1,0 +1,6 @@
+1. uniform-light digit frames: 112, recognised 99 (88.4 %)
+   digit 1: lost 2 of 14
+   digit 7: lost 11 of 11
+2. paper brightness 129-148 (median 138); ink / paper 0.34-0.48
+3. real (04/12 uniform light): height 19, width 10, stroke 1.2 px
+3. MNIST (500 benchmark): height 22, width 16, stroke 2.1 px

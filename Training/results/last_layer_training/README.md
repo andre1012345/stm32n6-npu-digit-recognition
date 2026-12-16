@@ -89,3 +89,32 @@ Criterio: si confrontano 4a e 4b (stessa ombra, stessi fogli) come le fasi 1 e 3
   l'1 e il 9, il 4 e' al limite. Problemi: B6 mostrato due volte, foglio bianco con l'ombra senza `x` prima del cambio
   di foglio. Interrotta dall'autore alle 19:39; la prova completa (fasi 1-4) si rifa' in una nuova sessione.
 - `discarded/2026-12-15_183302.log`: log di prova di PuTTY, prima di impostare il nome.
+
+## Sessione del 16/12 (un log per fase, Doc/logs/2026-12-16_B4_*)
+Condizione "ombra": luce del soffitto accesa + lampada da scrivania sul nastro (ombra meno scura che col solo lampada).
+Contrasto stimato dal foglio bianco (1 - media del 30 % piu' scuro / media del 30 % piu' chiaro): 1a 0,12; 1b 0,52;
+2b 0,50-0,54; 3b 0,43. L'ombra della 3b e' piu' chiara di quella della 1b (probabilmente per la luce del giorno), quindi
+il confronto 1b-3b non isola del tutto l'effetto dell'adattamento.
+Estensione decisa alle 10:55, dopo aver visto 1b e 3b, PRIMA della fase 4 (va riportata come tale):
+4c. dopo la 4b (pesi del baseline gia' ripristinati con `r`), lampada di nuovo sul nastro della fase 1b-3b:
+    set B + foglio bianco. Il confronto 3b-4c (stessa posizione, ombra misurata nei due log) controlla l'effetto
+    dell'adattamento a parita' di ombra; il confronto 4a-4b fa lo stesso per l'ombra nuova.
+
+Decisione delle 10:58: la fase 4 e l'estensione 4c NON vengono fatte; la sessione si chiude con la fase 3 e il benchmark.
+La tapparella era abbassata e la postazione invariata; la differenza di contrasto tra 1b e 3b (sul foglio bianco 0,52
+contro 0,43; valori in `board_results.md`) si riporta come variabile misurata, non controllata.
+Argomento a supporto, dallo stress test (Sezione 5.7): tra 0,5 e 0,6 il baseline e' nella zona di fallimento, quasi piatta.
+
+### Log validi del 16/12 e risultati
+| fase | log | pesi | luce | cifre | frame sbagliati | foglio bianco |
+|---|---|---|---|---|---|---|
+| 1a | `2026-12-16_B4_1a_ceiling.log` | baseline | soffitto | 10/10 | 2 | 0/138 risposte |
+| 1b | `2026-12-16_B4_1b_shadow.log` | baseline | soffitto + lampada | 7/10 (persi 0, 1, 8) | 237 | 144/144 letto "5" |
+| 2a | `2026-12-16_B4_2a_adapt_ceiling_2.log` | adattamento set A, 11 aggiornamenti | soffitto | | | |
+| 2b | `2026-12-16_B4_2b_adapt_shadow.log` | adattamento set A, 15 aggiornamenti | soffitto + lampada | | | |
+| 3a | `2026-12-16_B4_3a_ceiling_2.log` | adattati | soffitto | 10/10 | 0 | 0/156 risposte |
+| 3b | `2026-12-16_B4_3b_shadow.log` | adattati | soffitto + lampada | 9/10 (perso 1, astenuto) | 0 | 136/144 letto "1" |
+| MNIST | `2026-12-16_B4_3b_bench.log` | adattati | - | `BEN,490,500,22,26` (prima: 491, 18) | | |
+Conteggi fatti con `Training/scripts/log_quickcheck.py` (ora `b4_board_results.py`) (6 frame esclusi a ogni estremo; il B7 mostrato due volte nella 3b e'
+contato una volta; il tasto `z` nella 1b e il `6` doppio senza frame nella 2b non hanno effetti). Analisi completa: `Training/scripts/b4_board_results.py` -> `board_results.md`, `board_results.csv` e la figura
+della tesi `board_training_shadow.png`.

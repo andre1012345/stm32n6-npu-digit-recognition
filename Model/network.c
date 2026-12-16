@@ -25,19 +25,19 @@
  * Command Line options:
  * --load-mdesc-file = "C:/Dev/Tools/ST/STEdgeAI/4.0/Utilities/configs/stm32n6"
  * --load-cdesc-file = "C:/Dev/Tools/ST/STEdgeAI/4.0/Utilities/configs/cortex-m55"
- * --load-mpool-file = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/stedgeai/stm32n6"
+ * --load-mpool-file = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/scripts/st_config/stm32n6"
  * --cache-maintenance = true
  * --enable-virtual-mem-pools = true
  * --native-float = true
- * --json-quant-file = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/stedgeai/out/mnist_cnn_32x32_int8_OE_3_3_1_Q.json"
+ * --json-quant-file = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/models/feature_extractor/npu/model_int8_OE_3_3_1_Q.json"
  * --optimization = 3
  * --Os = true
  * --Omax-ca-pipe = 4
  * --Ocache-opt = true
  * --enable-epoch-controller = true
  * --output-info-file = "c_info"
- * --onnx-input = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/stedgeai/out/mnist_cnn_32x32_int8_OE_3_3_1.onnx"
- * --out-dir-prefix = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/stedgeai/ws/neural_art__network/"
+ * --onnx-input = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/models/feature_extractor/npu/model_int8_OE_3_3_1.onnx"
+ * --out-dir-prefix = "C:/Users/Utente/internship/03_STM32N6570-DK/Training/scripts/ws/neural_art__network/"
  * --network-name = "network"
  * --generate-stai = true
  * --Oauto-sched = true
@@ -62,7 +62,7 @@
 #  define LL_ATON_DBG_BUFFER_INFO_EXCLUDED 0
 #endif
 
-/* global pool 8 is 27.63 KB */
+/* global pool 8 is 26.94 KB */
 /* index=8 file postfix=xSPI2 name=octoFlash offset=0x71000000  absolute_mode size=117440504 READ_ONLY THROUGHPUT=MID LATENCY=HIGH byte width=1 freq ratio=6 burst max length=MAXINT burst penalty=0 pipelined=ON cacheable=ON read_power=110 write_power=400 use4initializers=YES score=50  */
 /* global pool 7 is ? */
 /* index=7 file postfix=xSPI1 name=hyperRAM offset=0x90000000  absolute_mode size=33554424 READ_WRITE THROUGHPUT=MID LATENCY=HIGH byte width=2 freq ratio=5 burst max length=MAXINT burst penalty=0 pipelined=ON cacheable=ON read_power=380 write_power=340 use4initializers=YES score=82  */
@@ -144,7 +144,7 @@ void *LL_ATON_Get_User_Output_Buffer_network(uint32_t num)
 
 #include "network_ecblobs.h"
 
-/* scheduling epoch=0    nodes=26  ------------------------------------------------------------------- */
+/* scheduling epoch=0    nodes=18  ------------------------------------------------------------------- */
 
 // Epoch Controller Blob (name='_ec_blob_network_1') micro instructions needed
 
@@ -155,104 +155,12 @@ static void _ec_blob_cache_start_func_1(const LL_ATON_RT_EpochBlockItem_t *epoch
 
   /* *** MCU cache invalidate (only) operation (HW, whole range) *** */
   /*     memory pool: 1 */
-  /*     start: ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 512))) */
-  /*     end:   ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 544))) */
-  LL_ATON_Cache_MCU_Invalidate_Range(((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 512))) /* Equivalent hex address = 0x342e0200UL */, 32);
+  /*     start: ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 0))) */
+  /*     end:   ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 64))) */
+  LL_ATON_Cache_MCU_Invalidate_Range(((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 0))) /* Equivalent hex address = 0x342e0000UL */, 64);
 
 };
 
-
-/* scheduling epoch=8    nodes=1   ------------------------------------------------------------------- */
-
-
-static void LL_ATON_End_EpochBlock_8(const LL_ATON_RT_EpochBlockItem_t *epoch_block, const NN_Instance_TypeDef *nn_instance)
-{
-  LL_ATON_LIB_UNUSED(epoch_block);
-  LL_ATON_LIB_UNUSED(nn_instance);
-
-  /* *** MCU cache invalidate (only) operation for unaligned buffer end address (last line) *** */
-  /*     memory pool: 1 */
-  /*     start: ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 512))) */
-  /*     end:   ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 544))) */
-  LL_ATON_Cache_MCU_Invalidate_Range(((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 512))) /* Equivalent hex address = 0x342e0200UL */, 32);
-
-
-/* Unit= 27 [PROCESSOR 0] */
-/* kind=Softmax node=Softmax_24 */
-  Softmax_integer_sw_info softmax_integer1_sw_info = {
-    /* "general.input" tensor-related info: */
-    .general.input.dim.tensor_b = 1,
-    .general.input.dim.tensor_h = 1,
-    .general.input.dim.tensor_w = 10,
-    .general.input.dim.tensor_c = 1,
-    .general.input.dim.num_elem = 10,
-    .general.input.stride.b = 10,
-    .general.input.stride.h = 10,
-    .general.input.stride.w = 1,
-    .general.input.stride.c = 1,
-    .general.input.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 528))) /* Equivalent hex address = 0x342e0210UL */,
-    .general.input.format.is_signed = 1,
-    /* "is" tensor-related info: */
-    .is.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 28240))) /* Equivalent hex address = 0x71006e50UL */,
-    .is.format.is_signed = 0,
-    .is.dim.num_elem = 1,
-    /* "izp" tensor-related info: */
-    .izp.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 28272))) /* Equivalent hex address = 0x71006e70UL */,
-    .izp.format.is_signed = 1,
-    .izp.dim.num_elem = 1,
-    /* "os" tensor-related info: */
-    .os.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 28256))) /* Equivalent hex address = 0x71006e60UL */,
-    .os.format.is_signed = 0,
-    .os.dim.num_elem = 1,
-    /* "ozp" tensor-related info: */
-    .ozp.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x71000000UL + 28288))) /* Equivalent hex address = 0x71006e80UL */,
-    .ozp.format.is_signed = 1,
-    .ozp.dim.num_elem = 1,
-    /* "scratch" tensor-related info: */
-    .scratch.dim.tensor_b = 1,
-    .scratch.dim.tensor_h = 1,
-    .scratch.dim.tensor_w = 125,
-    .scratch.dim.tensor_c = 1,
-    .scratch.dim.num_elem = 125,
-    .scratch.stride.b = 500,
-    .scratch.stride.h = 500,
-    .scratch.stride.w = 4,
-    .scratch.stride.c = 4,
-    .scratch.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 0))) /* Equivalent hex address = 0x342e0000UL */,
-    .scratch.format.is_signed = 1,
-    /* "general.output" tensor-related info: */
-    .general.output.dim.tensor_b = 1,
-    .general.output.dim.tensor_h = 1,
-    .general.output.dim.tensor_w = 10,
-    .general.output.dim.tensor_c = 1,
-    .general.output.dim.num_elem = 10,
-    .general.output.stride.b = 10,
-    .general.output.stride.h = 10,
-    .general.output.stride.w = 1,
-    .general.output.stride.c = 1,
-    .general.output.mem.start_offset = ((unsigned char *)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 512))) /* Equivalent hex address = 0x342e0200UL */,
-    .general.output.format.is_signed = 1,
-    /* Node-specific Hyper-parameters: */
-    .quantized_multiplier = 1705250560,
-    .left_shift = 24,
-    .diff_min = -124,
-    .axis = 3,
-    .general.type = LL_SW_SOFTMAX,
-  };
-
-  /* Low Level SW Layer function invocation. This will exploit EmbedNets libs) */
-  /* Node Softmax_24 mapped on EmbedNets (INTEGER) as Softmax | Category: Computational */
-  ll_sw_forward_softmax_integer(&softmax_integer1_sw_info);
-  /* *** MCU cache clean (only) operation (SW, whole range) *** */
-  /*     memory pool: 1 */
-  /*     start: ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 0))) */
-  /*     end:   ((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 544))) */
-  LL_ATON_Cache_MCU_Clean_Range(((uintptr_t)(ATON_LIB_PHYSICAL_TO_VIRTUAL_ADDR(0x342e0000UL + 0))) /* Equivalent hex address = 0x342e0000UL */, 544);
-
-
-}
-
-/* scheduling epoch=9    nodes=1   ------------------------------------------------------------------- */
 
 /* scheduling DONE                 ------------------------------------------------------------------- */
 
@@ -268,22 +176,8 @@ const LL_ATON_RT_EpochBlockItem_t *LL_ATON_EpochBlockItems_network(void) {
 #ifdef LL_ATON_EB_DBG_INFO
       .epoch_num = 1,
       .last_epoch_num = 7,
-      .estimated_npu_cycles = 47660,
-      .estimated_tot_cycles = 186112,
-#endif // LL_ATON_EB_DBG_INFO
-    },
-    {
-      .start_epoch_block = NULL,
-      .end_epoch_block = LL_ATON_End_EpochBlock_8,
-      .wait_mask = 0x00000000,
-      .flags = EpochBlock_Flags_epoch_start | EpochBlock_Flags_epoch_end | EpochBlock_Flags_pure_sw,
-#ifdef LL_ATON_EB_DBG_INFO
-      .epoch_num = 8,
-      .last_epoch_num = 8,
-      .in_streng_mask = 0x00000000,
-      .out_streng_mask = 0x00000000,
-      .estimated_npu_cycles = 274,
-      .estimated_tot_cycles = 274,
+      .estimated_npu_cycles = 47446,
+      .estimated_tot_cycles = 182272,
 #endif // LL_ATON_EB_DBG_INFO
     },
     {
@@ -318,12 +212,6 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network(void)
   static const uint32_t buff_info__mem_shape_F_64_64_1_1[] = { 64, 64, 1, 1 };
   static const float buff_info_Gemm_18_weights_transposed_3_quant_scale[] = { 0.00182408827822655, 0.00577929057180882, 0.00482859555631876, 0.00813218299299479, 0.00409382348880172, 0.001680679153651, 0.00579511374235153, 0.00489987293258309, 0.00198123441077769, 0.00578438490629196, 0.00206852634437382, 0.00421013310551643, 0.00439335824921727, 0.00375311844982207, 0.00462719332426786, 0.00527064921334386, 0.00511887017637491, 0.00507824728265405, 0.00425271783024073, 0.00438684923574328, 0.0019613120239228, 0.00458105094730854, 0.00557422218844295, 0.00169379357248545, 0.00163081265054643, 0.00197000778280199, 0.00605979794636369, 0.00172380404546857, 0.00377976545132697, 0.00335101410746574, 0.00834439229220152, 0.00190063170157373, 0.00606672978028655, 0.00393643602728844, 0.00177037087269127, 0.00533047365024686, 0.00425650039687753, 0.00393984373658895, 0.00181262043770403, 0.00511405430734158, 0.00173276953864843, 0.00170455453917384, 0.00187313312198967, 0.00221043359488249, 0.00504353502765298, 0.00495549570769072, 0.00208900426514447, 0.0019349780632183, 0.00452515762299299, 0.00197788514196873, 0.00601029954850674, 0.00399494403973222, 0.00216050469316542, 0.00465907203033566, 0.00204318459145725, 0.00486423168331385, 0.00384027417749166, 0.00191495881881565, 0.00570757500827312, 0.00201457389630377, 0.00460377754643559, 0.0048172865062952, 0.00308782118372619, 0.00169708929024637 };
   static const int16_t buff_info_Gemm_18_weights_transposed_3_quant_offset[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-  static const uint32_t buff_info__shape_10_64_1_1[] = { 10, 1, 1, 64 };
-  static const uint32_t buff_info__mem_shape_F_10_64_1_1[] = { 10, 64, 1, 1 };
-  static const float buff_info_Gemm_21_weights_transposed_9_quant_scale[] = { 0.00509761506691575, 0.00566002773120999, 0.00624154694378376, 0.00544945802539587, 0.00560473976656795, 0.00585630629211664, 0.00457985233515501, 0.00720634311437607, 0.00493868626654148, 0.00546324253082275 };
-  static const int16_t buff_info_Gemm_21_weights_transposed_9_quant_offset[] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-  static const uint32_t buff_info__shape_1[] = { 1, 1, 1, 1 };
-  static const uint32_t buff_info__mem_shape_U_1[] = { 1 };
 #endif // LL_ATON_DBG_BUFFER_INFO_EXCLUDED == 0
   static const LL_Buffer_InfoTypeDef buff_info[] = {
     {
@@ -354,9 +242,9 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network(void)
     {
       .name = "Conv2D_3_weights",
       .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 27808,
-      .offset_end = 28240,
-      .offset_limit = 28304,
+      .offset_start = 27152,
+      .offset_end = 27584,
+      .offset_limit = 27648,
       .is_user_allocated = 0,
       .is_param = 1,
       .epoch = 0,
@@ -447,114 +335,6 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network(void)
       .scale = buff_info_Gemm_18_weights_transposed_3_quant_scale,
       .offset = buff_info_Gemm_18_weights_transposed_3_quant_offset,
     },
-    {
-      .name = "Gemm_21_weights_transposed_9",
-      .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 27152,
-      .offset_end = 27794,
-      .offset_limit = 27864,
-      .is_user_allocated = 0,
-      .is_param = 1,
-      .epoch = 0,
-      .batch = 64,
-      .mem_shape = buff_info__mem_shape_F_10_64_1_1,
-      .mem_ndims = 4,
-      .chpos = CHPos_First,
-      .Qm = 7,
-      .Qn = 0,
-      .Qunsigned = 0,
-      .type = DataType_INT8,
-      .nbits = 8,
-      .ndims = 4,
-      .shape = buff_info__shape_10_64_1_1,
-      .per_channel = 1,
-      .scale = buff_info_Gemm_21_weights_transposed_9_quant_scale,
-      .offset = buff_info_Gemm_21_weights_transposed_9_quant_offset,
-    },
-    {
-      .name = "Gemm_21_squeeze_y_11_148_atonn_internal_scale",
-      .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 28240,
-      .offset_end = 28244,
-      .offset_limit = 28312,
-      .is_user_allocated = 0,
-      .is_param = 1,
-      .epoch = 0,
-      .batch = 1,
-      .mem_shape = buff_info__mem_shape_U_1,
-      .mem_ndims = 1,
-      .chpos = CHPos_UNDEFINED,
-      .Qm = 0,
-      .Qn = 0,
-      .Qunsigned = 1,
-      .type = DataType_FLOAT,
-      .nbits = 32,
-      .ndims = 4,
-      .shape = buff_info__shape_1,
-    },
-    {
-      .name = "Gemm_21_squeeze_y_11_148_atonn_internal_offset",
-      .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 28272,
-      .offset_end = 28273,
-      .offset_limit = 28344,
-      .is_user_allocated = 0,
-      .is_param = 1,
-      .epoch = 0,
-      .batch = 1,
-      .mem_shape = buff_info__mem_shape_U_1,
-      .mem_ndims = 1,
-      .chpos = CHPos_UNDEFINED,
-      .Qm = 7,
-      .Qn = 0,
-      .Qunsigned = 0,
-      .type = DataType_FXP,
-      .nbits = 8,
-      .ndims = 4,
-      .shape = buff_info__shape_1,
-    },
-    {
-      .name = "Softmax_24_152_atonn_internal_scale",
-      .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 28256,
-      .offset_end = 28260,
-      .offset_limit = 28328,
-      .is_user_allocated = 0,
-      .is_param = 1,
-      .epoch = 0,
-      .batch = 1,
-      .mem_shape = buff_info__mem_shape_U_1,
-      .mem_ndims = 1,
-      .chpos = CHPos_UNDEFINED,
-      .Qm = 0,
-      .Qn = 0,
-      .Qunsigned = 1,
-      .type = DataType_FLOAT,
-      .nbits = 32,
-      .ndims = 4,
-      .shape = buff_info__shape_1,
-    },
-    {
-      .name = "Softmax_24_152_atonn_internal_offset",
-      .addr_base = {(unsigned char *)(0x71000000UL) /* Equivalent hex address = 0x71000000UL */},
-      .offset_start = 28288,
-      .offset_end = 28289,
-      .offset_limit = 28360,
-      .is_user_allocated = 0,
-      .is_param = 1,
-      .epoch = 0,
-      .batch = 1,
-      .mem_shape = buff_info__mem_shape_U_1,
-      .mem_ndims = 1,
-      .chpos = CHPos_UNDEFINED,
-      .Qm = 7,
-      .Qn = 0,
-      .Qunsigned = 0,
-      .type = DataType_FXP,
-      .nbits = 8,
-      .ndims = 4,
-      .shape = buff_info__shape_1,
-    },
 #endif // LL_ATON_DBG_BUFFER_INFO_EXCLUDED == 0
     {
       .name = NULL,
@@ -566,34 +346,34 @@ const LL_Buffer_InfoTypeDef *LL_ATON_Input_Buffers_Info_network(void)
 
 const LL_Buffer_InfoTypeDef *LL_ATON_Output_Buffers_Info_network(void)
 {
-  static const uint32_t buff_info__shape_1_10[] = { 1, 1, 10, 1 };
-  static const uint32_t buff_info__mem_shape_U_1_10[] = { 1, 10 };
-  static const float buff_info_Quantize_25_out_0_quant_scale[] = { 0.00390625 };
-  static const int16_t buff_info_Quantize_25_out_0_quant_offset[] = { -128 };
+  static const uint32_t buff_info__shape_1_64[] = { 1, 1, 64, 1 };
+  static const uint32_t buff_info__mem_shape_U_1_64[] = { 1, 64 };
+  static const float buff_info_Quantize_19_out_0_quant_scale[] = { 0.0552499704062939 };
+  static const int16_t buff_info_Quantize_19_out_0_quant_offset[] = { -128 };
   static const LL_Buffer_InfoTypeDef buff_info[] = {
     {
-      .name = "Quantize_25_out_0",
+      .name = "Quantize_19_out_0",
       .addr_base = {(unsigned char *)(0x342e0000UL) /* Equivalent hex address = 0x342e0000UL */},
-      .offset_start = 512,
-      .offset_end = 522,
-      .offset_limit = 592,
+      .offset_start = 0,
+      .offset_end = 64,
+      .offset_limit = 128,
       .is_user_allocated = 0,
       .is_param = 0,
-      .epoch = 8,
+      .epoch = 6,
       .batch = 1,
-      .mem_shape = buff_info__mem_shape_U_1_10,
+      .mem_shape = buff_info__mem_shape_U_1_64,
       .mem_ndims = 2,
       .chpos = CHPos_UNDEFINED,
-      .Qm = 0,
+      .Qm = 7,
       .Qn = 0,
-      .Qunsigned = 1,
+      .Qunsigned = 0,
       .type = DataType_INT8,
       .nbits = 8,
       .ndims = 4,
-      .shape = buff_info__shape_1_10,
+      .shape = buff_info__shape_1_64,
       .per_channel = 0,
-      .scale = buff_info_Quantize_25_out_0_quant_scale,
-      .offset = buff_info_Quantize_25_out_0_quant_offset,
+      .scale = buff_info_Quantize_19_out_0_quant_scale,
+      .offset = buff_info_Quantize_19_out_0_quant_offset,
     },
     {
       .name = NULL,

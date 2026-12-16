@@ -10,3 +10,10 @@
 | `2026-12-15_183302.log` | log di prova di PuTTY aperto prima di impostare il nome della sessione B4 |
 | `2026-12-15_B4_session_1_aborted.log` | B4, fase 1a interrotta: tasto 6 premuto due volte, 0 e 9 non mostrati; pesi del baseline, nessun aggiornamento |
 | `2026-12-15_B4_session_2_handheld.log` | B4, fase 1a ripetuta ma con i fogli tenuti in mano da metà sessione (geometria non fissa, posizione corretta guardando il display) |
+| `2026-12-16_B4_2a_falsestart.log` | B4, partenza a vuoto della fase 2a: `t` premuto 4 volte (acceso/spento), nessun foglio etichettato, nessun aggiornamento. Ripetuta in `2026-12-16_B4_2a_adapt_ceiling_2.log` |
+| `2026-12-16_B4_3a_setA_by_mistake.log` | B4, fase 3a fatta per errore con il set A (fogli dell'adattamento) invece del set B; addestramento spento, nessun aggiornamento. Ripetuta con il set B in `2026-12-16_B4_3a_ceiling_2.log`. Utile solo come dato esplorativo (rete adattata sui fogli visti) |
+| `2026-12-02_153433.log`, `2026-12-02_154749.log`, `2026-12-03_164033.log`, `2026-12-03_173218.log`, `2026-12-03_173818.log`, `2026-12-03_174406.log`, `2026-12-03_174754.log` | copie identiche byte per byte (stesso MD5) dei log con nome: `2026-12-02_bench_model2026-12.log`, `..._allpred.log`, `2026-12-03_paper_1.log`, `..._paper_exploratory_173218/173818/174406.log`, `..._paper_2_closer.log`. Nome originale di PuTTY, tenute per completezza |
+| `2026-12-02_165252.log` | registrazione originale completa (stesso orario di inizio) da cui e' stato ricavato `2026-12-02_paper_pilot.log` |
+| `2026-12-02_162942.log` | solo righe di avvio della scheda, nessun test |
+| `2026-12-02_174649.log`, `2026-12-02_174833.log`, `2026-12-02_175038.log` | prove con la camera del 02/12 nel vecchio formato di log (prima delle righe FRM/LBL), non usate |
+| `2026-12-04_113239.log` | breve prova del 04/12 prima del test con la luce naturale (2 etichette), non usata |

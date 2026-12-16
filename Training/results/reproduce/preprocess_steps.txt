@@ -1,0 +1,3 @@
+ceiling frame 923: Python vs board, mean |diff| 0.04 grey levels
+shadow frame 3471: Python vs board, mean |diff| 1.74 grey levels
+saved <root>/thesis/figures/preprocess_steps.png

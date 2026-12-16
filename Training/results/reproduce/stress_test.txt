@@ -1,0 +1,18 @@
+model: <root>/03_STM32N6570-DK/Training/models/baseline/mnist_cnn_32x32_int8.onnx
+[4] figure stress_curves_baseline.png; sharp border:
+    contrast  blank answered  digits recognised
+    0.00        0.0 %        100.0 %
+    0.05        0.0 %         99.6 %
+    0.10        0.0 %         98.4 %
+    0.15        0.0 %         98.4 %
+    0.20        5.6 %         96.0 %
+    0.25       22.3 %         86.4 %
+    0.30       48.2 %         67.5 %
+    0.35       67.9 %         53.8 %
+    0.40       76.1 %         44.5 %
+    0.45       79.4 %         37.1 %
+    0.50       77.5 %         31.8 %
+    0.55       76.5 %         27.5 %
+    0.60       76.2 %         22.9 %
+    0.65       75.2 %         21.8 %
+    0.70       74.4 %         19.5 %
