@@ -1,6 +1,6 @@
 /**
  * @file    display.h
- * @brief   The 800x480 display: camera preview with the framing guide, test status and decision (thesis, Section 4.3.5).
+ * @brief   The 800x480 display: camera preview with the framing guide, test status and decision (thesis, Section 5.2).
  */
 #ifndef DISPLAY_H
 #define DISPLAY_H

@@ -102,7 +102,7 @@ int main(void)
 
 #if TEST_MODE != 2
 /* One decision per camera frame, in seven stages: ISP, capture, pre-processing, inference, decision, display,
-   serial log (thesis, Section 4.3.4). Keys typed in the serial terminal: a label for the log (digit, w = blank
+   serial log (thesis, Section 4.3.2). Keys typed in the serial terminal: a label for the log (digit, w = blank
    sheet, x = pause) and d = image dumps on/off; with the last layer on the CPU also t, r and b. */
 static void Camera_Loop(void)
 {
