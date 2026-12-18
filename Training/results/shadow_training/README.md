@@ -1,11 +1,11 @@
-# Addestramento con ombre - modello shadow-trained (B3, 11/12/2026, tesi §5.8)
+# Addestramento con ombre - modello shadow-trained (B3, 11/12/2026, tesi §7.2)
 
 Notebook: `notebooks/train_shadow.ipynb` (Colab, TF 2.21.0, seed 42, 20 epoche), `EXPERIMENT = 'shadow'`:
 immagini MNIST trasformate in finte foto della camera, ombre di addestramento (curve, `scripts/lib/camera_sim.py`) sul 50 %
 delle immagini con contrasto 0,05-0,7, poi pre-processing del firmware. Stessa rete, stessa quantizzazione del modello baseline.
 Modello: `models/shadow_trained/` (scale di ingresso e uscita 1/255, -128: compatibile col firmware senza modifiche).
 Comandi (dalla cartella `scripts/`): stress test `python stress_test.py --model ../models/shadow_trained/model_int8.onnx`;
-confronto `python compare_stress_test.py shadow_trained`; sessione camera `python board_test.py <log>`; numeri della §5.8 `python digit_stats.py`.
+confronto `python compare_stress_test.py shadow_trained`; sessione camera `python board_test.py <log>`; numeri della §7.2 `python digit_stats.py`.
 Sulla scheda: `compile_npu.bat shadow_trained`, `install_model.bat shadow_trained`, build in CubeIDE, `flash.ps1 -Weights`.
 
 ## Test set MNIST, 10 000 immagini, int8 (dal notebook)
@@ -91,7 +91,7 @@ Ombra (`2026-12-11_B3_3_shadow.log`):
   oggi sbaglia il foglio bianco solo su 1/10 frame con dump, contro 159/159 il 04/12.
 Cautele: confronto al PC su pochi frame per cifra (5-13); un solo foglio per cifra; un solo scrittore.
 
-## Revisione di Gemini della §5.8 (11/12) - verifiche con `python digit_stats.py`
+## Revisione di Gemini della §5.8 (ora §7.2) (11/12) - verifiche con `python digit_stats.py`
 - Frame persi senza ombra (stress test a contrasto 0 = frame a luce uniforme del 04/12): 13 su 112, cioe' 11/11 del "7" e 2/14 dell'"1".
 - Range di addestramento: carta 129-148 e inchiostro 34-48 % della carta misurati sui dump, dentro i range 110-200 e 25-55 %.
 - Foglio bianco con ombra: dei 22 frame con risposta sulla scheda solo 1 ha il dump (frame 26819). Su quel frame la pipeline
@@ -99,7 +99,7 @@ Cautele: confronto al PC su pochi frame per cifra (5-13); un solo foglio per cif
 - Respinto: "la 5.6 usava luce naturale e lampada come luce uniforme" (falso: luce naturale e luce a soffitto).
 
 ## Deviazione dal protocollo (decisa l'11/12 sera, PRIMA di eseguire la prova)
-La prova con luce naturale (`B3_1_daylight`) NON viene fatta per questo modello. Motivo: nella §5.6 luce naturale e luce a
+La prova con luce naturale (`B3_1_daylight`) NON viene fatta per questo modello. Motivo: nella §6.5 luce naturale e luce a
 soffitto danno lo stesso risultato (entrambe uniformi), e il costo del modello con luce uniforme e' gia' misurato due volte
 (sessione nuova a soffitto: perso il 7; frame a luce naturale del 04/12 al PC: 7 perso su 11/11 frame). La luce naturale
 sara' inclusa nella prova del modello successivo (correzione di 7 e 1), nelle tre condizioni.

@@ -28,7 +28,7 @@ erano gia' stati usati in precedenza, quindi servono a scegliere i parametri, no
    (5 frame su 5; p(7) mediana da 0,77 a 0,31). Con il baseline il 7 era riconosciuto su 3 frame su 5, cioe' appena:
    con 5 frame questa perdita e' fragile. (Prima avevo scritto "confine tra 1 e 7": i dati non lo sostengono.)
 3. Il foglio bianco peggiora: con l'ombra la rete risponde su 3-4 frame su 10 invece di 1, quasi sempre "1".
-   Insegnare l'"1" fa leggere come 1 i bordi dritti dell'ombra (come nello stress test, §5.7).
+   Insegnare l'"1" fa leggere come 1 i bordi dritti dell'ombra (come nello stress test, §7.1).
 4. Con l'ombra le risposte sbagliate scendono da 5 a 1-2 su 76 in quasi tutte le impostazioni; le cifre riconosciute
    oscillano tra 4 e 7 su 10 a seconda dell'ordine dei fogli (5 ordini casuali: 4-5/10; ordine di registrazione: 6/10):
    il guadagno di cifre con l'ombra NON e' robusto.
@@ -69,7 +69,7 @@ Firmware con feature_extractor (64 int8 sulla NPU, scala 0,05525, zp -128) e ult
 Atteso dal PC (stesso modello tagliato, uscita quantizzata come sulla NPU, ultimo layer float): 492/500, 18 sotto soglia;
 il modello tagliato dà le stesse cifre della rete int8 intera su 500/500.
 La differenza di un'immagine viene con ogni probabilità dagli arrotondamenti dei kernel della NPU sulle 64 feature
-(Sezione 5.3: la NPU differisce dal riferimento di pochi passi): nella rete intera erano assorbiti dall'uscita int8.
+(Sezione 6.2: la NPU differisce dal riferimento di pochi passi): nella rete intera erano assorbiti dall'uscita int8.
 Non blocca la prova; l'immagine non è identificabile perché il benchmark stampa solo il totale.
 
 ## Estensione del protocollo: fase 4 (aggiunta il 15/12 alle 19:25, PRIMA della fase 2 e senza aver visto risultati con l'ombra)
@@ -103,7 +103,7 @@ Estensione decisa alle 10:55, dopo aver visto 1b e 3b, PRIMA della fase 4 (va ri
 Decisione delle 10:58: la fase 4 e l'estensione 4c NON vengono fatte; la sessione si chiude con la fase 3 e il benchmark.
 La tapparella era abbassata e la postazione invariata; la differenza di contrasto tra 1b e 3b (sul foglio bianco 0,52
 contro 0,43; valori in `board_results.md`) si riporta come variabile misurata, non controllata.
-Argomento a supporto, dallo stress test (Sezione 5.7): tra 0,5 e 0,6 il baseline e' nella zona di fallimento, quasi piatta.
+Argomento a supporto, dallo stress test (Sezione 7.1): tra 0,5 e 0,6 il baseline e' nella zona di fallimento, quasi piatta.
 
 ### Log validi del 16/12 e risultati
 | fase | log | pesi | luce | cifre | frame sbagliati | foglio bianco |

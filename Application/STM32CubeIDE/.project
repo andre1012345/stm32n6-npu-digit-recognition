@@ -57,6 +57,46 @@
 			<locationURI>PARENT-1-PROJECT_LOC/Src/crop_img.c</locationURI>
 		</link>
 		<link>
+			<name>Application/benchmark.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/benchmark.c</locationURI>
+		</link>
+		<link>
+			<name>Application/display.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/display.c</locationURI>
+		</link>
+		<link>
+			<name>Application/hardware.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/hardware.c</locationURI>
+		</link>
+		<link>
+			<name>Application/last_layer_training.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/last_layer_training.c</locationURI>
+		</link>
+		<link>
+			<name>Application/nn.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/nn.c</locationURI>
+		</link>
+		<link>
+			<name>Application/preprocess.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/preprocess.c</locationURI>
+		</link>
+		<link>
+			<name>Application/serial_log.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/serial_log.c</locationURI>
+		</link>
+		<link>
+			<name>Application/timing.c</name>
+			<type>1</type>
+			<locationURI>PARENT-1-PROJECT_LOC/Src/timing.c</locationURI>
+		</link>
+		<link>
 			<name>Application/main.c</name>
 			<type>1</type>
 			<locationURI>PARENT-1-PROJECT_LOC/Src/main.c</locationURI>

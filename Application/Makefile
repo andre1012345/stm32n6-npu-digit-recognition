@@ -49,6 +49,14 @@ BUILD_DIR = $(BUILD_TOP)/Application
 ######################################
 # C sources
 C_SOURCES += Src/main.c
+C_SOURCES += Src/benchmark.c
+C_SOURCES += Src/display.c
+C_SOURCES += Src/hardware.c
+C_SOURCES += Src/last_layer_training.c
+C_SOURCES += Src/nn.c
+C_SOURCES += Src/preprocess.c
+C_SOURCES += Src/serial_log.c
+C_SOURCES += Src/timing.c
 C_SOURCES += Src/syscalls.c
 C_SOURCES += Src/app_fuseprogramming.c
 C_SOURCES += Src/stm32_lcd_ex.c

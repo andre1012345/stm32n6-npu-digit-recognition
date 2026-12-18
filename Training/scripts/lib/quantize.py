@@ -28,7 +28,8 @@ def quantize(float_path, calib_images, out_path):
 
 def io_quantisation(path):
     """(scale, zero point) of the first QuantizeLinear (input) and of the last one (output).
-    The firmware assumes 1/255 and -128 for both."""
+    Both are 1/255 and -128 in the ONNX model; the network compiled for the NPU re-quantises the output with 1/256
+    (STAI_NETWORK_OUT_1_SCALES), which the firmware reads from the generated code."""
     g = onnx.load(str(path)).graph
     init = {t.name: numpy_helper.to_array(t) for t in g.initializer}
     q = [n for n in g.node if n.op_type == 'QuantizeLinear']

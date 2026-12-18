@@ -23,7 +23,7 @@ from math import comb
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from lib.config import TRAINING, MODELS, RESULTS, CAMERA_RUNS, LOGS, BENCH_LOG, THRESHOLD, TRIM
+from lib.config import TRAINING, MODELS, RESULTS, CAMERA_RUNS, LOGS, BENCH_LOG
 from lib.logs import read_benchmark_log, benchmark_images, read_camera_log, labelled_intervals
 from lib.network import predict
 
@@ -108,7 +108,7 @@ def main():
     t17 = notebook_text(TRAINING / 'notebooks' / 'train_baseline.ipynb', 17)
     float_ok = int(re.search(r'full test set.*\((\d+)/10000\)', t17)[1])
     a = float_ok - b
-    report_pair('Float vs int8 network, 10 000 test images (Section 5.2)', a, b, c, 10000 - a - b - c, 'float', 'int8')
+    report_pair('Float vs int8 network, 10 000 test images (Section 6.1)', a, b, c, 10000 - a - b - c, 'float', 'int8')
     assert a + c == int8
 
     # ---- 2. board benchmark: direct input vs pre-processing; board vs PC
@@ -119,13 +119,13 @@ def main():
     assert ok['direct'].sum() == (pred_board == lab).sum()
     for p, name in (('preproc1', 'mode 1 (local background)'), ('preproc0', 'mode 0 (global threshold)')):
         x, y = ok['direct'], ok[p]
-        report_pair(f'Direct input vs pre-processing {name}, 500 benchmark images on the board (Section 5.5)',
+        report_pair(f'Direct input vs pre-processing {name}, 500 benchmark images on the board (Section 6.4)',
                     int((x & y).sum()), int((x & ~y).sum()), int((~x & y).sum()), int((~x & ~y).sum()), 'direct', name.split()[0] + ' ' + name.split()[1])
     img, lab2 = benchmark_images()
     pred_pc = predict(img).argmax(1)
     dis = int((pred_pc != pred_board).sum())
     lo, hi = wilson(dis, 500)
-    out('### Board vs PC (reference execution), 500 benchmark images (Section 5.3)')
+    out('### Board vs PC (reference execution), 500 benchmark images (Section 6.2)')
     out(f'- different predictions: {dis}/500; 95 % Wilson interval of the share of images that could differ: '
         f'{100 * lo:.2f}-{100 * hi:.2f} %')
     out()
@@ -135,7 +135,7 @@ def main():
     for key, name in (('test_direct', 'MNIST test images'), ('test_camera', 'camera-like test images, no shadow')):
         r = m[key]; base, new = round(r['thesis'] * 10000), round(r['new'] * 10000)
         b, c = r['only_thesis'], r['only_new']; a = base - b
-        report_pair(f'Baseline vs shadow-trained, {name} (Section 5.8)', a, b, c, 10000 - a - b - c, 'baseline', 'shadow-trained')
+        report_pair(f'Baseline vs shadow-trained, {name} (Section 7.2)', a, b, c, 10000 - a - b - c, 'baseline', 'shadow-trained')
         assert a + c == new
 
     # ---- 4. camera tests: digits recognised per sheet, uniform light vs shadow (paired by sheet)
@@ -148,7 +148,7 @@ def main():
             rec[int(lab_)] = good * 2 > len(fr)
         return rec
     R = {k: recognised(v) for k, v in CAMERA_RUNS.items()}
-    out('### Camera tests: digits recognised (Section 5.6)')
+    out('### Camera tests: digits recognised (Section 6.5)')
     for k in R: out(f'- {k}: {sum(R[k].values())}/10 ({"".join(str(d) for d in sorted(R[k]) if R[k][d])} recognised)')
     for uni in ('daylight', 'ceiling'):
         b = sum(R[uni][d] and not R['shadow'][d] for d in range(10)); c = sum(R['shadow'][d] and not R[uni][d] for d in range(10))
@@ -166,7 +166,7 @@ def main():
         for d, n, acc in digits:
             n = int(n); k = round(float(acc) * n / 100); lo, hi = wilson(k, n)
             w.writerow([d, n, k, acc, f'{100 * lo:.2f}', f'{100 * hi:.2f}'])
-    out(f'### Data for the figures of chapter 4')
+    out('### Data for the figures of chapter 4')
     out(f'- threshold sweep on the validation set: {len(rows)} thresholds -> models/baseline/threshold_sweep_validation.csv')
     out(f'- per-digit accuracy on the test set: {len(digits)} digits -> models/baseline/per_digit_test.csv')
     (RESULTS / 'thesis_statistics.md').write_text('\n'.join(LINES) + '\n', encoding='utf-8')

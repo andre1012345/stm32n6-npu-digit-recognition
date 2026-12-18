@@ -7,7 +7,7 @@ LOGS = REPO / 'Doc' / 'logs'
 MODELS = TRAINING / 'models'
 RESULTS = TRAINING / 'results'
 MODEL_INT8 = MODELS / 'baseline' / 'mnist_cnn_32x32_int8.onnx'          # baseline model (chapters 4-5)
-MODEL_SHADOW_TRAINED = MODELS / 'shadow_trained' / 'model_int8.onnx'   # trained with synthetic shadows (section 5.8)
+MODEL_SHADOW_TRAINED = MODELS / 'shadow_trained' / 'model_int8.onnx'   # trained with synthetic shadows (Section 7.2)
 BENCH_HEADER = REPO / 'Application' / 'Inc' / 'mnist_test.h'
 
 THRESHOLD = 0.75      # confidence threshold of the firmware (answer only if top probability >= 0.75)

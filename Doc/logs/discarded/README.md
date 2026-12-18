@@ -17,3 +17,5 @@
 | `2026-12-02_162942.log` | solo righe di avvio della scheda, nessun test |
 | `2026-12-02_174649.log`, `2026-12-02_174833.log`, `2026-12-02_175038.log` | prove con la camera del 02/12 nel vecchio formato di log (prima delle righe FRM/LBL), non usate |
 | `2026-12-04_113239.log` | breve prova del 04/12 prima del test con la luce naturale (2 etichette), non usata |
+| `2026-12-18_camera_build_check.log` | registrato come `bench_scale_fix` ma con la build per la camera (`TEST_MODE 0`): solo righe FRM del foglio bianco, nessun benchmark. Mostra comunque che il firmware con la scala letta dal codice generato compila e gira |
+| `2026-12-18_bench_refactor_cache_bug.log` | benchmark del firmware diviso in moduli, prima versione: la cache dell'uscita veniva scartata prima di scrivere in memoria l'input e una parte dell'input andava persa (472/500 invece di 492/500). Corretto l'ordine in `nn.c`; ripetuto in `2026-12-18_bench_refactor_2.log` |

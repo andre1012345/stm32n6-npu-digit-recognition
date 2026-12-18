@@ -1,81 +1,83 @@
-# Training - modelli, notebook, script e risultati
+# Training – models, notebooks, scripts and results
+
+Everything that runs on the PC: training, quantisation, compilation for the NPU, and the analysis that produces every
+number and figure of the thesis. The firmware is in `../Application/`.
 
 ```
 Training/
-├── models/          i modelli: baseline/, shadow_trained/, feature_extractor/ (ognuno con npu/ = codice compilato per la NPU)
-├── notebooks/       addestramento, quantizzazione, analisi (Jupyter / Colab)
-├── scripts/         script Python e .bat; lib/ = codice comune; st_config/ = file di configurazione ST
-├── results/         un README.md per esperimento, con csv, figure e log
-└── archive/         notebook e modelli di giugno e ottobre 2026 (storici)
+├── models/      baseline/, shadow_trained/, feature_extractor/ – each with npu/ = the code compiled for the NPU
+├── notebooks/   training, quantisation and the analysis of the board logs (Jupyter / Colab)
+├── scripts/     Python and .bat scripts; lib/ = shared code; st_config/ = configuration files of the ST tools
+└── results/     one folder per experiment, with a README.md, csv files, figures and the printed outputs
 ```
 
-## I due modelli
-| Modello | Cos'e' | Dove | Tesi |
+**Reproduce the thesis in one command:** from `scripts/`, `python reproduce.py`. It regenerates every number and data
+figure and ends by saying whether any text output changed (`--full` also recomputes the stress test, a few minutes).
+The map from each number of the thesis to the file that produces it is `thesis/VERIFY.md`.
+
+## The three models
+
+| Model | What it is | Folder | Thesis |
 |---|---|---|---|
-| **baseline** | la rete addestrata su MNIST; e' quella in `../Model/` (firmware) | `models/baseline/` | cap. 4, §5.2-5.7 |
-| **shadow-trained** | stessa rete, addestrata su immagini con ombre sintetiche | `models/shadow_trained/` | §5.8 |
-| feature_extractor | il baseline senza l'ultimo strato (per la NPU) + `last_layer.h` (ultimo strato per la CPU, addestrabile sulla scheda) | `models/feature_extractor/` | B4 |
+| **baseline** | the network trained on MNIST; the one in `../Model/` in git | `models/baseline/` | Chapters 4–6 |
+| **shadow_trained** | the same network, trained also on images with synthetic shadows | `models/shadow_trained/` | Section 7.2 |
+| **feature_extractor** | the baseline without its last layer (for the NPU) + `last_layer.h` (the last layer for the CPU, trainable on the board) | `models/feature_extractor/` | Section 7.3 |
 
-## Notebook
-| File | Cosa fa | Tesi |
+To run one of them on the board: `select_model.bat` in the repository root.
+
+## From training to the board
+
+| Step | Tool | Input → output |
 |---|---|---|
-| `data_audit.ipynb` | analisi dei dati prima dell'addestramento | cap. 4 |
-| `train_baseline.ipynb` | addestramento del baseline (Colab), soglia 0,75, export ONNX + calibrazione | cap. 4 |
-| `quantize_baseline.ipynb` | quantizzazione int8 con ONNX Runtime, float vs int8 sul test set | 4.2, 5.2 |
-| `board_analysis.ipynb` | analisi dei log della scheda. **Congelato**: e' la prova dei numeri gia' scritti | 5.3-5.6 |
-| `train_shadow.ipynb` | addestramento con ombre (Colab); `EXPERIMENT` = `shadow`, `noise`, `shadow_blank`, `pipeline` | 5.8 |
+| 1. Training | Colab, `notebooks/train_baseline.ipynb` | MNIST → `models/baseline/` |
+| 2. int8 quantisation, per channel | ONNX Runtime, `notebooks/quantize_baseline.ipynb` | float ONNX → int8 ONNX (QDQ) |
+| 3. Compilation for the NPU | ST Edge AI Core 4.0, `scripts/compile_npu.bat` | int8 ONNX → `models/<name>/npu/` |
+| 4. Installation | `../select_model.bat` (uses `scripts/install_model.bat`) | `models/<name>/npu/` → `../Model/`, then build and `flash.ps1 -Weights` |
 
-## Script (dalla cartella `scripts/`)
+The compilation runs locally because the NPU runtime in the project (`Middlewares/stedgeai-lib`) is version 4.0 and the
+generated code must match it. `scripts/ws/` is a temporary folder of the ST tools, excluded from git.
 
-**Tutto in un comando:** `python reproduce.py` rigenera tutti i numeri e le figure della tesi e dice se qualcosa e' cambiato (`--full` ricalcola anche lo stress test).
+## Notebooks
 
-| File | Cosa fa |
+| File | What it does | Thesis |
+|---|---|---|
+| `data_audit.ipynb` | checks on the data before training: splits, class balance, digits reaching the border | 4.1 |
+| `train_baseline.ipynb` | training of the baseline (Colab), choice of the threshold, ONNX export and calibration set | 4.2 |
+| `quantize_baseline.ipynb` | int8 quantisation, float vs int8 on the 10 000 test images | 6.1 |
+| `board_analysis.ipynb` | from the raw board logs to the numbers: board vs PC, timing, pre-processing, camera tests | 6.2–6.5 |
+| `train_shadow.ipynb` | training with synthetic shadows (Colab) | 7.2 |
+
+## Scripts (from `scripts/`)
+
+| File | What it does |
 |---|---|
-| `compile_npu.bat [baseline\|shadow_trained\|feature_extractor]` | compila un modello per la NPU (ST Edge AI Core 4.0 locale) -> `models/<nome>/npu/` |
-| `install_model.bat [baseline\|shadow_trained\|feature_extractor]` | copia il modello compilato in `../Model/`; poi build in CubeIDE e `flash.ps1 -Weights` |
-| `run_cpu_validation.bat`, `run_cpu_timing.bat` | il baseline sulla sola CPU, senza NPU (progetto ST CM55_Validation) -> `results/cpu_vs_npu/` |
-| `stress_test.py [--model ...]` | stress test con ombre sintetiche -> `results/shadow_stress_test/` |
-| `compare_stress_test.py shadow_trained` | figura baseline vs shadow-trained nello stress test -> `results/shadow_training/` |
-| `board_test.py <log>` | sessione camera: risposte della scheda + stessi frame al PC con entrambi i modelli |
-| `digit_stats.py` | numeri della §7.2 (frame persi, luminosita', dimensioni delle cifre) |
-| `camera_figures.py` | figure 6.3 e 6.5 della tesi (test camera) -> `../../thesis/figures/` |
-| `preprocess_steps.py` | figura 4.9 (i passaggi del pre-processing su due frame reali) -> `../../thesis/figures/` |
-| `thesis_statistics.py` | intervalli e test di tutti i confronti della tesi, con autoverifica -> `results/thesis_statistics.md` |
-| `b4_board_results.py` | risultati del training dell'ultimo strato sulla scheda (§7.3) -> `results/last_layer_training/board_results.*` e figura 7.3 |
-| `log_quickcheck.py <log>` | controllo veloce di un log durante una prova (conteggi per foglio, UPD, BEN); non per i numeri della tesi |
-| `make_feature_extractor.py` | divide il baseline: parte per la NPU + ultimo strato per la CPU -> `models/feature_extractor/` |
-| `last_layer_sim.py` | simulazione al PC dell'addestramento dell'ultimo strato sulla scheda -> `results/last_layer_training/` |
+| `reproduce.py [--full]` | runs every script below that produces a number or a figure of the thesis, and compares the outputs with the previous run |
+| `thesis_statistics.py` | intervals and tests of every comparison of the thesis, with a self-test → `results/thesis_statistics.md` |
+| `camera_figures.py` | figures of the camera tests (Section 6.5) → `../../thesis/figures/` |
+| `preprocess_steps.py` | figure of the pre-processing steps on two real frames (Section 4.4) → `../../thesis/figures/` |
+| `stress_test.py [--model ...]` | stress test with synthetic shadows (Section 7.1) → `results/shadow_stress_test/` |
+| `compare_stress_test.py shadow_trained` | baseline vs shadow-trained in the stress test (Section 7.2) → `results/shadow_training/` |
+| `board_test.py <log>` | a camera session: the answers of the board, and the same frames on the PC with both models (Section 7.2) |
+| `digit_stats.py` | real digits vs MNIST: lost frames, brightness, size of the digits (Section 7.2) |
+| `b4_board_results.py` | last-layer training on the board (Section 7.3) → `results/last_layer_training/board_results.*` and its figure |
+| `make_feature_extractor.py` | splits the baseline: the part for the NPU + the last layer for the CPU → `models/feature_extractor/` |
+| `last_layer_sim.py` | PC simulation of the last-layer training, run before the test on the board → `results/last_layer_training/` |
+| `compile_npu.bat <model>` | compiles a model for the NPU (ST Edge AI Core 4.0) → `models/<model>/npu/` |
+| `install_model.bat <model>` | copies a compiled model into `../Model/` (called by `../select_model.bat`) |
+| `run_cpu_validation.bat`, `run_cpu_timing.bat` | the baseline on the CPU alone, without the NPU (ST project CM55_Validation) → `results/cpu_vs_npu/` (Section 6.2) |
+| `log_quickcheck.py <log>` | quick check of a log during a session (counts per sheet, UPD, BEN); not used for the numbers of the thesis |
 
-`scripts/lib/`: `config.py` (percorsi, soglia, log), `logs.py` (lettura dei log), `network.py` (rete int8 sul PC,
-esecuzione di riferimento = CPU della scheda), `preprocess.py` (pre-processing del firmware in Python),
-`shadows.py` (ombre per il TEST), `camera_sim.py` (finta camera e ombre per l'ADDESTRAMENTO), `quantize.py`.
+`scripts/lib/`: `config.py` (paths, threshold, logs used), `logs.py` (reading the board logs), `network.py` (the int8
+network on the PC, reference execution), `preprocess.py` (the pre-processing of the firmware, in Python, identical),
+`shadows.py` (shadows for the stress test), `camera_sim.py` (camera-like images and shadows for training),
+`quantize.py` (quantisation helpers).
 
-## Risultati
-| Cartella | Esperimento | Piano | Tesi |
-|---|---|---|---|
-| `results/cpu_vs_npu/` | stessa rete sulla CPU invece che sulla NPU | A1 | 5.3, 5.4 |
-| `results/shadow_stress_test/` | quanto deve essere scura un'ombra perche' il sistema sbagli | B1 | 5.7 |
-| `results/shadow_training/` | addestramento con ombre, prova sulla scheda | B3 | 5.8 |
-| `results/last_layer_training/` | addestrare sulla scheda solo l'ultimo strato (per ora: simulazione al PC) | B4 | da scrivere |
+## Results
 
-Piano del 10/12/2026 ancora da fare: A2 stima dell'energia, A3 misura dell'energia, B2 rumore gaussiano,
-B4 sulla scheda (la simulazione al PC e' fatta).
-
-## Catena del modello
-| Passo | Strumento | Input -> Output |
+| Folder | Experiment | Thesis |
 |---|---|---|
-| 1. Addestramento | Colab, `notebooks/train_baseline.ipynb` | MNIST -> `models/baseline/` |
-| 2. Quantizzazione int8 per canale | ONNX Runtime, `notebooks/quantize_baseline.ipynb` | ONNX float -> ONNX int8 (QDQ) |
-| 3. Compilazione per la NPU | ST Edge AI Core 4.0 locale, `scripts/compile_npu.bat` | ONNX int8 -> `models/baseline/npu/` |
-| 4. Integrazione | `scripts/install_model.bat` | `models/baseline/npu/` -> `../Model/`, poi build e `flash.ps1 -Weights` |
-
-La compilazione e' locale perche' il runtime NPU nel progetto (`Middlewares/stedgeai-lib`) e' la versione 4.0 e il
-codice generato deve corrispondere. `scripts/ws/` e' una cartella temporanea degli strumenti ST, esclusa da git.
-
-## Augmentation
-| | rotazione | shear | traslazione | zoom |
-|---|---|---|---|---|
-| `previous` (giugno/ottobre) | ±15° | 10° | ±10 % | ±15 % |
-| `adjusted` (corrente) | ±15° | 10° | ±5 % | solo rimpicciolimento fino a 15 % |
-
-Motivo (`data_audit.ipynb`, sezione 5): con `previous` il 33 % delle cifre tocca il bordo; con `adjusted` il 3,3 %.
+| `results/cpu_vs_npu/` | the same network on the CPU instead of the NPU | 6.2 |
+| `results/shadow_stress_test/` | how dark a shadow must be before the system fails | 7.1 |
+| `results/shadow_training/` | training with synthetic shadows, test on the board | 7.2 |
+| `results/last_layer_training/` | training the last layer on the board: PC simulation and board session | 7.3 |
+| `results/reproduce/` | printed output of every step of `reproduce.py` | – |

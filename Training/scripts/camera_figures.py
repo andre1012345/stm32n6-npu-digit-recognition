@@ -1,4 +1,4 @@
-"""Thesis figures 5.4 and 5.6 (camera tests): outcome of the camera tests and top probability per frame.
+"""Thesis figures 6.3 and 6.5 (camera tests): outcome of the camera tests and top probability per frame.
 
 Reads the three camera logs (lib/logs.py) and writes camera_outcomes.png and camera_confidence.png
 into ../../thesis/figures (or the folder given as first argument).
@@ -33,7 +33,7 @@ def read(run):
 
 D = {'Daylight': read('daylight'), 'Ceiling light': read('ceiling'), 'Desk lamp, shadow': read('shadow')}
 
-# ---- Figure 5.4: frame outcomes per lighting condition
+# ---- Figure 6.3: frame outcomes per lighting condition
 conds, out = list(D), []
 for n in conds:
     dig = [r for r in D[n] if r[0].isdigit()]
@@ -68,7 +68,7 @@ ax.legend(handles=[Patch(color=BLUE, label='correct'), Patch(color=GREY, label='
           frameon=False, handlelength=1.2, columnspacing=1.2)
 fig.savefig(OUT / 'camera_outcomes.png'); plt.close(fig)
 
-# ---- Figure 5.6: top probability per frame, by lighting and outcome
+# ---- Figure 6.5: top probability per frame, by lighting and outcome
 uni, sh = D['Daylight'] + D['Ceiling light'], D['Desk lamp, shadow']
 G = {'uni_dig': [r for r in uni if r[0].isdigit()],
      'sh_ok': [r for r in sh if r[0].isdigit() and r[1] == int(r[0])],

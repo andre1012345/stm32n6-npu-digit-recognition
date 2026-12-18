@@ -1,4 +1,4 @@
-"""Baseline model vs another model on the shadow stress test (sharp border, thesis Figure in section 5.8):
+"""Baseline model vs another model on the shadow stress test (sharp border, thesis Figure 7.2, Section 7.2):
 blank sheets answered, digits recognised and digits answered wrongly. Output: compare_baseline_vs_<tag>.png.
 Usage: python compare_stress_test.py shadow_trained
 Reads ../results/shadow_stress_test/results_stress_baseline.csv and results_stress_<tag>.csv;

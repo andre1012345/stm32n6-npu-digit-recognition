@@ -20,6 +20,9 @@ Confronto delle uscite (int8, tutte e 10 le classi):
 - CPU vs PC ottimizzato (ORT default): stessa cifra 498/500, uscite identiche solo su 2/500.
 - CPU vs NPU: stessa cifra 500/500; probabilita' massima uguale su 354/500, differenza massima 13/255
   (le stesse cifre del confronto NPU vs PC di riferimento).
+  Nota (18/12): la rete compilata per la NPU ri-quantizza l'uscita con passo 1/256 (STAI_NETWORK_OUT_1_SCALES),
+  la CPU e l'ONNX con 1/255: il confronto sopra mette a paragone due scale diverse. Sulla stessa scala
+  (board_analysis.ipynb, sezione 2) NPU e PC di riferimento coincidono su 450/500, differenza massima 13/256.
 
 Lettura: la CPU riproduce al bit l'esecuzione di riferimento; la NPU da' le stesse risposte ma con
 piccole differenze di arrotondamento nelle probabilita'. La NPU e' circa 24 volte piu' veloce (2,79 / 0,118 ms; i due tempi sono misurati da

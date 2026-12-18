@@ -1,4 +1,4 @@
-"""Numbers for thesis section 5.8 (answers to the review of 11/12).
+"""Numbers for thesis Section 7.2 (answers to the review of 11/12).
 1. Shadow-trained model on the uniform-light dumps of 04/12 (= stress test at contrast 0): frames lost per digit.
 2. Paper (brightest 30 %) and ink (20 darkest pixels) brightness of those dumps (to justify the ranges of camera_sim.render).
 3. Size and stroke width of real digits vs MNIST, as the network sees them.

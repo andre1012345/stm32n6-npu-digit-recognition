@@ -1,4 +1,4 @@
-"""Shadow stress test (thesis section 5.7): how dark must a shadow be before the network sees a digit that is not there?
+"""Shadow stress test (thesis Section 7.1): how dark must a shadow be before the network sees a digit that is not there?
 
 Steps (one script, run from anywhere: python stress_test.py [--model PATH --tag NAME]):
   Without arguments it tests the baseline model (lib/config.py); with --model it tests another int8 model

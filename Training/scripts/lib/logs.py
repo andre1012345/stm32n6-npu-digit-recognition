@@ -2,11 +2,24 @@
 
 Camera logs: FRM,<frame>,<digit>,<top prob>,<answered>,<npu us> | LBL,<frame>,<key> |
              RAW,<frame>,<1024 hex bytes: camera luminance> | INP,<frame>,<1024 hex bytes: network input>
-Benchmark log: [PRED] idx=<i> label=<l> pred=<p> q=<top output, int8>
+Benchmark log: [PRED] idx=<i> label=<l> pred=<p> q=<top output, int8; probability (q + 128) / 256>
 """
 import re
+from pathlib import Path
 import numpy as np
 from .config import LOGS, TRIM, CAMERA_RUNS, BENCH_LOG, BENCH_HEADER
+
+
+# The network compiled for the NPU gives its output in steps of 1/256 (STAI_NETWORK_OUT_1_SCALES), the ONNX model in
+# steps of 1/255. From 04/12/2026 to 17/12/2026 the firmware converted the NPU output with 1/255, so the
+# top probability in those logs is (q + 128) / 255: the integer q is recovered exactly and converted with 1/256.
+# Decisions are unaffected: the threshold 0.75 is the same integer condition q + 128 >= 192 with either divisor.
+def npu_probability(p_logged, log_name):
+    """Top probability as the compiled network gives it, from the value written in a camera log."""
+    name = Path(log_name).name          # B4 logs: last layer in float on the CPU, nothing to convert
+    if '2026-12-04' <= name[:10] <= '2026-12-17' and '_B4_' not in name:
+        return round(p_logged * 255) / 256
+    return p_logged
 
 
 def _hex_image(s):
@@ -24,7 +37,7 @@ def read_camera_log(run):
     for l in lines:
         p = l.strip().split(',')
         if p[0] == 'FRM' and len(p) == 6:
-            log['frames'][int(p[1])] = (int(p[2]), float(p[3]), int(p[4]))
+            log['frames'][int(p[1])] = (int(p[2]), npu_probability(float(p[3]), name), int(p[4]))
         elif p[0] == 'LBL' and len(p) == 3:
             log['labels'].append((int(p[1]), p[2]))
         elif p[0] in ('RAW', 'INP') and len(p) == 3 and len(p[2]) == 2048:

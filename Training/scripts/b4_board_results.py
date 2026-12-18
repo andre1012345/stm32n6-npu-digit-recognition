@@ -54,7 +54,7 @@ def read(name, day=DAY):
 
 def sheets(log):
     """{key: [frame ids]} for every digit ('0'-'9') and the blank sheet ('w'). A sheet shown twice in a phase is
-    counted once (its frames are pooled), as in Section 5.8. The last interval ends at the last frame of the log."""
+    counted once (its frames are pooled), as in Section 7.2. The last interval ends at the last frame of the log."""
     end = max(log['frames']) + 1
     out = {}
     for (f0, k), (f1, _) in zip(log['labels'], log['labels'][1:] + [(end, '')]):
@@ -79,7 +79,7 @@ def outcome(log, key, ids):
 
 
 def contrast(log, ids):
-    """1 - mean of the darkest 30 % / mean of the brightest 30 % of the camera luminance (Section 5.7)."""
+    """1 - mean of the darkest 30 % / mean of the brightest 30 % of the camera luminance (Section 7.1)."""
     cs = []
     for f in ids:
         if f in log['raw']:

@@ -1,8 +1,8 @@
 # MNIST Digit Recognition on STM32N6570-DK
 
-Real-time handwritten digit recognition (0–9) running entirely on the **STM32N6570-DK**: the IMX335 camera captures the scene, a preprocessing step in C cleans the image, and a small int8 CNN classifies it on the **Neural-ART NPU** in ≤ 1 ms. The result is shown on the LCD and printed over UART.
+Real-time handwritten digit recognition (0–9) running entirely on the **STM32N6570-DK**: the IMX335 camera captures the scene, a preprocessing step in C cleans the image, and a small int8 CNN classifies it on the **Neural-ART NPU** in 0.12 ms. The result is shown on the LCD and printed over UART.
 
-**Status (2026-12-16):** complete, and measured for the MSc thesis *Measuring Accuracy Losses along the Deployment Chain
+**Status (2026-12-18):** complete, and measured for the MSc thesis *Measuring Accuracy Losses along the Deployment Chain
 of a CNN on the STM32N6* (repository `thesis/`). Quantisation and the NPU lose nothing measurable; the losses come from the
 camera images, and a shadow on the sheet breaks the system. Two remedies are tested: a network retrained with synthetic
 shadows, and the last layer trained on the board itself.
@@ -17,27 +17,33 @@ shadows, and the last layer trained on the board itself.
 |---|---|
 | Reproduce the results of the thesis | [`Training/scripts/reproduce.py`](Training/scripts/reproduce.py); the map of every number is `thesis/VERIFY.md` |
 | See which log belongs to which test | [`Doc/logs/README.md`](Doc/logs/README.md) |
-| Change the firmware (pre-processing, threshold, last layer on the CPU) | [`Application/Src/main.c`](Application/Src/main.c) — settings at the top |
-| Train, quantise, compile and install a model | [`Training/README.md`](Training/README.md) — notebooks, `scripts/compile_npu.bat`, `scripts/install_model.bat` |
+| Read or change the firmware | [`Application/Src/main.c`](Application/Src/main.c) (map of the modules at the top); every setting in [`Application/Inc/app_settings.h`](Application/Inc/app_settings.h) |
+| Switch the network the board runs | [`select_model.bat`](select_model.bat) — see *Choose the model* below |
+| Train, quantise and compile a model | [`Training/README.md`](Training/README.md) — notebooks, `scripts/compile_npu.bat` |
 | Flash the board | [`flash.ps1`](flash.ps1) |
 | Record a test | [`start_log.bat`](start_log.bat) `<name>` — opens PuTTY with the log already set |
 | Read ST's original documentation | [`Doc/ST-reference/`](Doc/ST-reference) |
-| Read the notes of October (before the thesis) | [`Doc/archive/2026-10/`](Doc/archive/2026-10) |
 
 ```
 03_STM32N6570-DK/
 ├── Application/          firmware
-│   ├── Src/main.c          camera loop: capture → pre-processing → NPU → (last layer on the CPU) → log and display
-│   ├── Inc/mnist_test.h    500 MNIST test images for the benchmark
+│   ├── Inc/app_settings.h  every setting, with the value used in the thesis
+│   ├── Src/main.c          start-up and camera loop: capture → pre-processing → NPU → decision → display and log
+│   ├── Src/preprocess.c    camera image → MNIST-like network input
+│   ├── Src/nn.c            network on the NPU, probabilities and decision
+│   ├── Src/last_layer_training.c   last layer on the CPU, trained on the board (feature_extractor model)
+│   ├── Src/benchmark.c     benchmark mode on the 500 MNIST images of Inc/mnist_test.h
+│   ├── Src/display.c, serial_log.c, timing.c   display, serial log, time measurement
+│   ├── Src/hardware.c      start-up of the board (code of the ST example, unchanged)
 │   └── STM32CubeIDE/       CubeIDE project (build output in Debug/)
-├── Model/                model installed in the firmware (by Training/scripts/install_model.bat)
+├── Model/                network the firmware is built with (select_model.bat)
 ├── Training/             models, notebooks, scripts and results of the experiments (Training/README.md)
 ├── FSBL/                 first-stage bootloader (flashed once)
 ├── Doc/
 │   ├── logs/               raw UART logs of every test, with an index; discarded/ = not used, with the reason
-│   ├── archive/2026-10/    notes and figures of October, before the thesis
 │   └── ST-reference/       ST documentation of the original template
 ├── Middlewares/, STM32Cube_FW_N6/   ST libraries (do not edit)
+├── select_model.bat      chooses the network: baseline, shadow_trained or feature_extractor
 ├── flash.ps1             one-command flashing script
 └── start_log.bat         opens PuTTY on the board with a named log in Doc\logs
 ```
@@ -72,7 +78,7 @@ The switches are read only at power-up: **unplug and replug USB after every chan
 ### 1. Get the code
 
 ```powershell
-git clone https://github.com/andre1012345/STM32N6-digits-recognition.git C:\Dev\STM32N6-digits-recognition
+git clone https://github.com/andre1012345/stm32n6-npu-digit-recognition.git C:\Dev\stm32n6-npu-digit-recognition
 ```
 
 Use a short path without spaces: Windows has a 260-character path limit and the ST libraries are deeply nested.
@@ -110,10 +116,12 @@ Set the switches to **boot from flash** (both left) and replug USB. Open the ST-
 ```
 [HW] UART OK … [HW] XSPI NOR OK
 MNIST Digit Classification - STM32N6570-DK
-[3] 99%  (0ms)
+LOG,0,threshold=0.75,dump=1
+FRM,1,3,0.996,1,119        frame, digit, probability, answered, NPU time in µs
 ```
 
-The LCD shows the camera image with the predicted digit and the confidences.
+The display shows the camera image with the framing guide, the decision (the digit, or `?` when the system abstains)
+and the 32×32 image the network receives. The format of every log line is in `Application/Inc/serial_log.h`.
 
 ### Alternative: run from the debugger (no flash write)
 
@@ -126,7 +134,7 @@ Hold a digit (dark ink on white) **10–15 cm** from the camera:
 
 - the digit must be centred and **fully inside the frame**, with only white paper/screen around it — a paper border or monitor edge in view is read as an extra stroke (e.g. 7 → 3);
 - keep the camera still (rest the board against something);
-- predictions with low confidence (< 70%) on an empty or moving scene are normal: treat them as "no digit".
+- below a probability of 0.75 the system does not answer and shows `?`: this is normal on an empty or moving scene.
 
 ---
 
@@ -146,16 +154,36 @@ The camera protocol of the thesis (Chapter 5):
 
 ---
 
-## Firmware settings (top of `main.c`)
+## Choose the model
+
+The board can run three networks. `select_model.bat` (no argument) shows them and installs the one chosen into `Model\`;
+then rebuild in CubeIDE and flash with `-Weights`.
+
+| Model | What it is | Thesis |
+|---|---|---|
+| `baseline` | the network of the thesis, trained on MNIST | Chapters 4–6 |
+| `shadow_trained` | the same network, trained also on synthetic shadows | Section 7.2 |
+| `feature_extractor` | the baseline without its last layer: the NPU gives 64 values, the CPU computes the last layer and can train it on the board (keys `t`, `r`, `b`) | Section 7.3 |
+
+The firmware recognises the model from its output (10 or 64 values) and builds the right code by itself. In git,
+`Model\` holds the baseline.
+
+---
+
+## Firmware settings (`Application/Inc/app_settings.h`)
 
 | Define | Default | Meaning |
 |---|---|---|
-| `TEST_MODE` | `0` | `2` = benchmark on 500 MNIST test images, no camera (accuracy of 3 pipelines + timing) |
-| `PREPROC_MODE` | `1` | `0` = original global threshold; `1` = local background subtraction (robust to lens vignetting) |
-| `PREPROC_BG_RADIUS` | `6` | background window = 13×13 px |
-| `PREPROC_MIN_CONTRAST` | `0.06` | residuals below this are treated as background |
-| `PREPROC_STRETCH` | `0.7` | contrast stretch of the strokes |
-| `DEBUG_DUMP_MS` | `2000` | every N ms print camera image and network input as ASCII art on UART; `0` = off (set to `0` for a clean demo output) |
+| `TEST_MODE` | `0` | `0` = camera; `2` = benchmark on the 500 MNIST test images, no camera (three paths, confusion matrices, times) |
+| `ACCEPT_THRESHOLD` | `0.75` | the system answers only if the top probability reaches it |
+| `PREPROC_MODE` | `1` | `1` = local background subtraction; `0` = global threshold of the first firmware (benchmark comparison only) |
+| `PREPROC_BG_RADIUS` | `6` | background window = 13×13 pixels |
+| `PREPROC_MIN_CONTRAST` | `0.06` | residuals below this are background |
+| `PREPROC_STRETCH` | `0.7` | strokes at ≥ 70 % of the largest residual become 1.0 |
+| `PREPROC_BORDER` | `3` | frame of 3 pixels set to black |
+| `TIMING_PERIOD_FRAMES` | `100` | a `TIM` line with the time of each stage every 100 frames |
+| `DUMP_PERIOD_MS` | `2000` | `RAW` and `INP` lines (the 32×32 images) every 2 s; key `d` switches them off |
+| `LL_LR`, `LL_CAP`, `LL_SKIP` | `0.003`, `3`, `6` | last-layer training: step, updates per sheet, frames skipped |
 
 ---
 
@@ -165,8 +193,8 @@ The camera protocol of the thesis (Chapter 5):
 |---|---|
 | Architecture | 3× Conv2D + GlobalAvgPool + 2× Dense |
 | Parameters | 28 394 — weights 27.6 KB int8 (110.9 KB in float32) |
-| Input / output | 32×32×3 int8 (scale 1/255, zp −128) / 10 classes int8 |
-| Training | MNIST + augmentation (rotation ±15°, shift ±10%, zoom ±15%, shear 10°) |
+| Input / output | 32×32×3 int8 (scale 1/255, zp −128) / 10 probabilities int8 (scale 1/256, zp −128, set by ST Edge AI Core) |
+| Training | MNIST + augmentation (rotation ±15°, shear ±10°, shift ±5 %, zoom out only, factor 1.0–1.15) |
 | Toolchain | Keras → ONNX → STEdgeAI (per-channel int8) → Neural-ART |
 | Inference time | 0.12 ms on the NPU (2.79 ms on the CPU alone); 15 frames/s end-to-end |
 
@@ -183,6 +211,6 @@ The camera protocol of the thesis (Chapter 5):
 | Build error about `STM32_SigningTool_CLI.exe` | STM32CubeProgrammer is not in the default path (see `Application/STM32CubeIDE/makefile.targets`) |
 | Project "missing .project" / cannot be opened | Re-import it (step 2) after deleting the stale workspace entry |
 | `.\flash.ps1` not recognised | PowerShell is not in this folder |
-| Wrong digit, always the same one | Check framing (no monitor edge or paper border in view); use `DEBUG_DUMP_MS` to see what the network receives |
+| Wrong digit, always the same one | Check framing (no monitor edge or paper border in view); the right band of the display shows what the network receives |
 | Grey blobs in the corners of the network input | Lens vignetting → make sure `PREPROC_MODE` is `1` |
 | PuTTY log file not created | Use `start_log.bat <name>`, which sets the full path |

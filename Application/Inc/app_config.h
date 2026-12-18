@@ -39,11 +39,5 @@
 
 /* Classes */
 #define NB_CLASSES   (10)
-#define CLASSES_TABLE static const char* classes_table[NB_CLASSES] = {\
-    "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"}
-
-/* Display */
-#define WELCOME_MSG_1         "mnist_cnn_32x32_aug_int8"
-#define WELCOME_MSG_2         "Model Running on STM32N6570-DK NPU"
 
 #endif
