@@ -46,3 +46,6 @@ Training/scripts/ws/
 
 # Python caches
 __pycache__/
+
+# Eclipse stub created by CubeIDE in Application/ (not part of the project)
+Application/.project

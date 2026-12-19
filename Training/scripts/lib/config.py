@@ -6,6 +6,9 @@ REPO = TRAINING.parent
 LOGS = REPO / 'Doc' / 'logs'
 MODELS = TRAINING / 'models'
 RESULTS = TRAINING / 'results'
+THESIS = REPO.parent / 'thesis'                    # thesis repository, next to this one (optional)
+FIGURES = THESIS / 'figures' if THESIS.is_dir() else RESULTS / 'figures'   # where the thesis figures are written
+FIGURES.mkdir(parents=True, exist_ok=True)
 MODEL_INT8 = MODELS / 'baseline' / 'mnist_cnn_32x32_int8.onnx'          # baseline model (chapters 4-5)
 MODEL_SHADOW_TRAINED = MODELS / 'shadow_trained' / 'model_int8.onnx'   # trained with synthetic shadows (Section 7.2)
 BENCH_HEADER = REPO / 'Application' / 'Inc' / 'mnist_test.h'

@@ -7,6 +7,9 @@ Steps, in order (each one is a script of this folder, see thesis/VERIFY.md):
   statistics of the paired comparisons, camera figures, stress test, baseline vs shadow-trained, pre-processing steps,
   new camera session of the shadow-trained model, real digits vs MNIST, training on the board, then the didactic figures
   in thesis/figures and the copy of the two stress-test figures into the thesis.
+Without the thesis repository next to this one, every number is still regenerated and the data figures go to
+Training/results/figures; only the didactic figures of the thesis are skipped.
+Requirements: Python 3.10+, numpy, matplotlib, onnx, onnxruntime (Training/requirements.txt).
 Text outputs (.md, .csv, and the printed output of each step in ../results/reproduce/) are compared with the previous run:
 the script ends by listing what changed. Nothing changed = every number of the thesis is reproduced."""
 import hashlib, shutil, subprocess, sys
@@ -57,10 +60,14 @@ OUT.mkdir(exist_ok=True)
 before = text_outputs()
 for name, cmd in STEPS:
     run(name, cmd, HERE)
-for src, dst in COPIES:
-    shutil.copyfile(src, dst)
-for fig in sorted((THESIS / 'figures').glob('*.py')):
-    run('figure_' + fig.stem, [fig.name], fig.parent)
+if THESIS.is_dir():          # the thesis repository next to this one: also its figures
+    for src, dst in COPIES:
+        shutil.copyfile(src, dst)
+    for fig in sorted((THESIS / 'figures').glob('*.py')):
+        run('figure_' + fig.stem, [fig.name], fig.parent)
+else:
+    print('Thesis repository not found next to this one: data figures written to Training/results/figures, '
+          'didactic figures of the thesis skipped.')
 after = text_outputs()
 
 changed = sorted(str(f.relative_to(TRAINING)) for f in after if f in before and after[f] != before[f])

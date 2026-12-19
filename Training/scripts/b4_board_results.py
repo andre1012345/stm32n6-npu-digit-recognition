@@ -5,7 +5,7 @@ thesis section: per phase and per sheet, frames answered correctly / wrongly / a
 half of the frames correct, TRIM frames excluded at each end), the blank sheet, the updates, the MNIST benchmark,
 the contrast of the shadow, McNemar's exact test on the sheets and the predictions fixed on 14/12.
 Writes ../results/last_layer_training/board_results.md and board_results.csv, and the thesis figure
-../../thesis/figures/board_training_shadow.png (or the folder given as first argument).
+../../thesis/figures (or Training/results/figures if the thesis is not next to this repository)/board_training_shadow.png (or the folder given as first argument).
 """
 import csv, sys
 from math import comb
@@ -14,9 +14,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from lib.config import LOGS, TRIM, THRESHOLD, RESULTS, REPO
+from lib.config import LOGS, TRIM, THRESHOLD, RESULTS, REPO, FIGURES
 
-OUT_FIG = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent / 'thesis' / 'figures'
+OUT_FIG = Path(sys.argv[1]) if len(sys.argv) > 1 else FIGURES
 OUT = RESULTS / 'last_layer_training'
 DAY = '2026-12-16'
 PHASES = [  # name, log, weights, light

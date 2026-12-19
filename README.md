@@ -7,7 +7,19 @@ of a CNN on the STM32N6* (repository `thesis/`). Quantisation and the NPU lose n
 camera images, and a shadow on the sheet breaks the system. Two remedies are tested: a network retrained with synthetic
 shadows, and the last layer trained on the board itself.
 
-**Reproduce every number and figure of the thesis:** `cd Training\scripts` → `python reproduce.py`.
+**Reproduce every number and figure of the thesis:** `pip install -r Training/requirements.txt`, then
+`cd Training\scripts` → `python reproduce.py`.
+
+What this reproduces, and what it cannot:
+- **reproduced from the files in this repository:** every number and data figure of the thesis, from the recorded board
+  logs (`Doc/logs/`), the models (`Training/models/`) and the outputs of the notebooks. Figures go to
+  `Training/results/figures/` (or into the thesis repository, if it is next to this one);
+- **not reproduced automatically:** the physical sessions in front of the camera and the runs on the board. They are
+  documented by their raw logs and can be repeated with the protocol below, but a new session gives new frames;
+- **depends on the PC:** only the ONNX Runtime execution with its optimisations on (one line of
+  `Training/notebooks/board_analysis.ipynb`); every result of the thesis uses the reference execution, which does not.
+
+The map from each number of the thesis to the file that produces it (`VERIFY.md`) is in the thesis repository.
 
 ---
 

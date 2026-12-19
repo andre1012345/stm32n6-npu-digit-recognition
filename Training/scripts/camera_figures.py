@@ -1,7 +1,7 @@
 """Thesis figures 6.3 and 6.5 (camera tests): outcome of the camera tests and top probability per frame.
 
 Reads the three camera logs (lib/logs.py) and writes camera_outcomes.png and camera_confidence.png
-into ../../thesis/figures (or the folder given as first argument).
+into ../../thesis/figures (or Training/results/figures if the thesis is not next to this repository) (or the folder given as first argument).
 """
 import sys
 from pathlib import Path
@@ -13,10 +13,10 @@ from matplotlib.patches import Patch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from lib.config import THRESHOLD as THR, REPO
+from lib.config import THRESHOLD as THR, REPO, FIGURES
 from lib.logs import read_camera_log, labelled_intervals
 
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent / 'thesis' / 'figures'
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else FIGURES
 W = 5.4
 BLUE, GREY, VERM = '#3B6FB6', '#B8B8B8', '#D55E00'
 plt.rcParams.update({'font.size': 10, 'axes.titlesize': 10, 'axes.labelsize': 10, 'xtick.labelsize': 8,

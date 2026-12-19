@@ -66,7 +66,7 @@ void Benchmark_Run(void)
       cm[path][y][d.digit]++;
       if (d.digit == y) correct[path]++;
       else printf("[MISS] %s idx=%d label=%d pred=%d conf=%d%%\r\n", pname[path], k, y, d.digit, pct);
-      if (pct < 75) low[path]++;   /* probability below 75 % once rounded to a whole percentage */
+      if (!d.answered) low[path]++;   /* below the threshold: the same decision as in camera mode */
     }
     if ((k + 1) % 100 == 0)
       printf("[BENCH] %d/%d  acc: direct=%.1f%%  preproc0=%.1f%%  preproc1=%.1f%%\r\n", k + 1, MNIST_TEST_N,
@@ -75,7 +75,7 @@ void Benchmark_Run(void)
 
   printf("[BENCH] ===== RESULTS (%d images, %lu ms) =====\r\n", MNIST_TEST_N, (unsigned long)(HAL_GetTick() - t0));
   for (int path = 0; path < 3; path++)
-    printf("[BENCH] %-9s accuracy = %d/%d = %.2f%%   (top-1 conf < 75%%: %d)\r\n", pname[path],
+    printf("[BENCH] %-9s accuracy = %d/%d = %.2f%%   (below threshold: %d)\r\n", pname[path],
            correct[path], MNIST_TEST_N, 100.0f * correct[path] / MNIST_TEST_N, low[path]);
   for (int path = 0; path < 3; path++)
   {

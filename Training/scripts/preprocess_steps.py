@@ -4,7 +4,7 @@ Rows: a digit under the ceiling light, and the blank sheet under the shadow (cam
 Columns: camera luminance -> ink (inverted) -> local background (13x13 mean) -> difference after the minimum
 contrast and the 3-px frame -> network input computed in Python (stretch) -> network input recorded on the board.
 The intermediate steps are those of lib/preprocess.py; the script checks that they rebuild its output exactly.
-Output: ../../thesis/figures/preprocess_steps.png (or the folder given as first argument).
+Output: ../../thesis/figures (or Training/results/figures if the thesis is not next to this repository)/preprocess_steps.png (or the folder given as first argument).
 """
 import sys
 from pathlib import Path
@@ -13,11 +13,11 @@ import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from lib.config import REPO
+from lib.config import REPO, FIGURES
 from lib.logs import dumped_frames
 from lib import preprocess as P
 
-OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO.parent / 'thesis' / 'figures'
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else FIGURES
 ROWS = [('ceiling', 4, 923, 'Ceiling light,\ndigit 4'), ('shadow', 'blank', 3471, 'Shadow,\nblank sheet')]
 
 
